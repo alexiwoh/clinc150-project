@@ -517,7 +517,7 @@ def generate_aggregate_figures() -> list[FigureRecord]:
     # Test accuracy comparison
     acc_stats = [(r["display_name"], r["test_accuracy_mean"], r["test_accuracy_std"]) for r in comp_rows]
     acc_fig = figures_dir / "model_comparison_test_accuracy.png"
-    ResultsVisualizer.plot_model_comparison_bar(acc_stats, "Test Accuracy", acc_fig)
+    ResultsVisualizer.plot_model_comparison_bar(acc_stats, "Test Accuracy", acc_fig, run_count=run_count)
     records.append(
         FigureRecord(
             figure_path=_repo_relative(acc_fig),
@@ -537,7 +537,7 @@ def generate_aggregate_figures() -> list[FigureRecord]:
     # Test macro F1 comparison
     f1_stats = [(r["display_name"], r["test_macro_f1_mean"], r["test_macro_f1_std"]) for r in comp_rows]
     f1_fig = figures_dir / "model_comparison_test_macro_f1.png"
-    ResultsVisualizer.plot_model_comparison_bar(f1_stats, "Test Macro F1", f1_fig)
+    ResultsVisualizer.plot_model_comparison_bar(f1_stats, "Test Macro F1", f1_fig, run_count=run_count)
     records.append(
         FigureRecord(
             figure_path=_repo_relative(f1_fig),
@@ -557,7 +557,7 @@ def generate_aggregate_figures() -> list[FigureRecord]:
     # OOS F1 comparison
     oos_f1_stats = [(r["display_name"], r["oos_f1_mean"], r["oos_f1_std"]) for r in comp_rows]
     oos_f1_fig = figures_dir / "model_comparison_oos_f1.png"
-    ResultsVisualizer.plot_model_comparison_bar(oos_f1_stats, "OOS F1", oos_f1_fig)
+    ResultsVisualizer.plot_model_comparison_bar(oos_f1_stats, "OOS F1", oos_f1_fig, run_count=run_count)
     records.append(
         FigureRecord(
             figure_path=_repo_relative(oos_f1_fig),
@@ -579,7 +579,7 @@ def generate_aggregate_figures() -> list[FigureRecord]:
     oos_data = _read_json(oos_path)
     oos_rows: list[dict[str, Any]] = oos_data["rows"]
     oos_fig = figures_dir / "oos_metrics_comparison.png"
-    ResultsVisualizer.plot_oos_metrics_comparison(oos_rows, oos_fig)
+    ResultsVisualizer.plot_oos_metrics_comparison(oos_rows, oos_fig, run_count=run_count)
     records.append(
         FigureRecord(
             figure_path=_repo_relative(oos_fig),
@@ -601,7 +601,7 @@ def generate_aggregate_figures() -> list[FigureRecord]:
     eff_data = _read_json(eff_path)
     eff_rows: list[dict[str, Any]] = eff_data["rows"]
     eff_fig = figures_dir / "model_efficiency_comparison.png"
-    ResultsVisualizer.plot_efficiency_comparison(eff_rows, eff_fig)
+    ResultsVisualizer.plot_efficiency_comparison(eff_rows, eff_fig, run_count=run_count)
     records.append(
         FigureRecord(
             figure_path=_repo_relative(eff_fig),

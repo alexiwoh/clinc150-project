@@ -8,6 +8,7 @@ across MLP, CNN, and BiLSTM evaluations.
 from __future__ import annotations
 
 from collections import Counter
+import math
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,48 @@ from matplotlib.colors import LogNorm
 from sklearn.metrics import f1_score
 
 from src.visualizers.base import Visualizer
+
+_HIGH_SCORE_ZOOM_THRESHOLD: float = 0.70
+_AXIS_GRID_STEP: float = 0.05
+_ZOOM_LOWER_MARGIN: float = 0.05
+_ZOOM_UPPER_MARGIN: float = 0.035
+_LABEL_PAD_FRACTION: float = 0.022
+_TOP_HEADROOM_FRACTION: float = 0.08
+_OOS_GROUP_LABEL_PAD: float = 0.018
+_OOS_GROUP_TOP_HEADROOM: float = 1.06
+_SINGLE_RUN_OOS_LABEL_PAD: float = 0.018
+_SINGLE_RUN_OOS_TOP_HEADROOM: float = 1.06
+_EFFICIENCY_LABEL_PAD_FRACTION: float = 0.025
+_EFFICIENCY_TOP_HEADROOM_MULTIPLIER: float = 1.16
+_SCORE_TICKS: tuple[float, ...] = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
+
+
+def _seed_scope_suffix(run_count: int | None) -> str:
+    """Format dispersion scope suffix for aggregate chart titles."""
+    if run_count is None:
+        return "(mean ± std)"
+    noun = "seed" if run_count == 1 else "seeds"
+    return f"(mean ± std, {run_count} {noun})"
+
+
+def _bounded_score_ylim(means: list[float], stds: list[float]) -> tuple[float, float]:
+    """Compute readable y-limits for [0, 1] aggregate metrics without clipping labels."""
+    if not means:
+        return (0.0, 1.0)
+    lowers = [mean - std for mean, std in zip(means, stds, strict=True)]
+    uppers = [mean + std for mean, std in zip(means, stds, strict=True)]
+    min_lower = min(lowers)
+    max_upper = max(uppers)
+
+    if min_lower >= _HIGH_SCORE_ZOOM_THRESHOLD:
+        y_min = max(0.0, math.floor((min_lower - _ZOOM_LOWER_MARGIN) / _AXIS_GRID_STEP) * _AXIS_GRID_STEP)
+        grid_top = min(1.0, math.ceil((max_upper + _ZOOM_UPPER_MARGIN) / _AXIS_GRID_STEP) * _AXIS_GRID_STEP)
+        span = max(grid_top - y_min, _AXIS_GRID_STEP)
+        y_max = max(grid_top, max_upper + _TOP_HEADROOM_FRACTION * span)
+        return (round(y_min, 4), round(y_max, 4))
+
+    y_max = max(1.0, max_upper + _TOP_HEADROOM_FRACTION)
+    return (0.0, round(y_max, 4))
 
 
 class ResultsVisualizer(Visualizer):
@@ -172,7 +215,7 @@ class ResultsVisualizer(Visualizer):
         for bar, val in zip(bars, values):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                bar.get_height(),
+                bar.get_height() + _SINGLE_RUN_OOS_LABEL_PAD,
                 f"{val:.3f}",
                 ha="center",
                 va="bottom",
@@ -180,7 +223,8 @@ class ResultsVisualizer(Visualizer):
             )
         ax.set_ylabel("Score")
         ax.set_title("OOS Detection Metrics")
-        ax.set_ylim(0, 1)
+        ax.set_ylim(0, _SINGLE_RUN_OOS_TOP_HEADROOM)
+        ax.set_yticks(list(_SCORE_TICKS))
         Visualizer._save_figure(fig, output_path)
 
     @staticmethod
@@ -220,6 +264,8 @@ class ResultsVisualizer(Visualizer):
         model_stats: list[tuple[str, float, float]],
         metric_label: str,
         output_path: Path,
+        *,
+        run_count: int | None = None,
     ) -> None:
         """Grouped bar chart comparing one aggregate metric across models.
 
@@ -228,11 +274,14 @@ class ResultsVisualizer(Visualizer):
                 canonical order.
             metric_label: human-readable metric name for axis/title.
             output_path: where to save the figure.
+            run_count: optional number of evaluation seeds for title context.
         """
         Visualizer._apply_style()
         names = [s[0] for s in model_stats]
         means = [s[1] for s in model_stats]
         stds = [s[2] for s in model_stats]
+        y_min, y_max = _bounded_score_ylim(means, stds)
+        label_pad = _LABEL_PAD_FRACTION * (y_max - y_min)
 
         fig, ax = plt.subplots(figsize=(8, 5))
         x = np.arange(len(names))
@@ -244,27 +293,31 @@ class ResultsVisualizer(Visualizer):
             color=Visualizer.COLOR_PALETTE[: len(names)],
             edgecolor="black",
             linewidth=0.5,
+            error_kw={"elinewidth": 1.2, "capthick": 1.2},
         )
-        for bar, val in zip(bars, means):
+        for bar, val, std in zip(bars, means, stds, strict=True):
             ax.text(
                 bar.get_x() + bar.get_width() / 2,
-                bar.get_height(),
-                f"{val:.4f}",
+                val + std + label_pad,
+                f"{val:.4f} ± {std:.4f}",
                 ha="center",
                 va="bottom",
                 fontsize=9,
             )
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize=10)
-        ax.set_ylabel(metric_label)
-        ax.set_title(f"Model Comparison: {metric_label}")
-        ax.set_ylim(0, 1)
+        y_axis_label = f"{metric_label} (zoomed: {y_min:.2f}–{y_max:.2f})" if y_min > 0.0 else metric_label
+        ax.set_ylabel(y_axis_label)
+        ax.set_title(f"Model Comparison: {metric_label} {_seed_scope_suffix(run_count)}")
+        ax.set_ylim(y_min, y_max)
         Visualizer._save_figure(fig, output_path)
 
     @staticmethod
     def plot_oos_metrics_comparison(
         rows: list[dict[str, Any]],
         output_path: Path,
+        *,
+        run_count: int | None = None,
     ) -> None:
         """Grouped bar chart of OOS precision, recall, and F1 across models.
 
@@ -272,6 +325,7 @@ class ResultsVisualizer(Visualizer):
             rows: list of dicts from ``oos_summary_table.json``, each with
                 ``display_name`` and ``oos_{precision,recall,f1}_{mean,std}``.
             output_path: where to save the figure.
+            run_count: optional number of evaluation seeds for title context.
         """
         Visualizer._apply_style()
         metric_keys = ("oos_precision", "oos_recall", "oos_f1")
@@ -279,13 +333,16 @@ class ResultsVisualizer(Visualizer):
         n_metrics = len(metric_keys)
         n_models = len(rows)
         bar_width = 0.25
+        max_upper = 0.0
 
         fig, ax = plt.subplots(figsize=(10, 5))
         x = np.arange(n_models)
 
-        for i, (key, label) in enumerate(zip(metric_keys, metric_labels)):
+        for i, (key, label) in enumerate(zip(metric_keys, metric_labels, strict=True)):
             means = [r[f"{key}_mean"] for r in rows]
             stds = [r[f"{key}_std"] for r in rows]
+            if means:
+                max_upper = max(max_upper, *(m + s for m, s in zip(means, stds, strict=True)))
             offset = (i - (n_metrics - 1) / 2) * bar_width
             bars = ax.bar(
                 x + offset,
@@ -298,22 +355,23 @@ class ResultsVisualizer(Visualizer):
                 edgecolor="black",
                 linewidth=0.5,
             )
-            for bar, val in zip(bars, means):
+            for bar, val, std in zip(bars, means, stds, strict=True):
                 ax.text(
                     bar.get_x() + bar.get_width() / 2,
-                    bar.get_height(),
+                    val + std + _OOS_GROUP_LABEL_PAD,
                     f"{val:.3f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7,
+                    fontsize=7.5,
                 )
 
         names = [r["display_name"] for r in rows]
         ax.set_xticks(x)
         ax.set_xticklabels(names, fontsize=10)
         ax.set_ylabel("Score")
-        ax.set_title("OOS Detection Metrics Comparison")
-        ax.set_ylim(0, 1)
+        ax.set_title(f"OOS Detection Metrics Comparison {_seed_scope_suffix(run_count)}")
+        ax.set_ylim(0, max(_OOS_GROUP_TOP_HEADROOM, max_upper + _TOP_HEADROOM_FRACTION))
+        ax.set_yticks(list(_SCORE_TICKS))
         ax.legend()
         Visualizer._save_figure(fig, output_path)
 
@@ -321,6 +379,8 @@ class ResultsVisualizer(Visualizer):
     def plot_efficiency_comparison(
         rows: list[dict[str, Any]],
         output_path: Path,
+        *,
+        run_count: int | None = None,
     ) -> None:
         """Multi-panel efficiency comparison across models.
 
@@ -330,6 +390,7 @@ class ResultsVisualizer(Visualizer):
         Args:
             rows: list of dicts from ``efficiency_summary_table.json``.
             output_path: where to save the figure.
+            run_count: optional number of evaluation seeds for title context.
         """
         Visualizer._apply_style()
         names = [r["display_name"] for r in rows]
@@ -340,36 +401,45 @@ class ResultsVisualizer(Visualizer):
         # Training time
         means = [r["training_time_seconds_mean"] for r in rows]
         stds = [r["training_time_seconds_std"] for r in rows]
+        max_time = max((m + s for m, s in zip(means, stds, strict=True)), default=1.0)
+        time_pad = _EFFICIENCY_LABEL_PAD_FRACTION * max_time
         axes[0].bar(x, means, yerr=stds, capsize=5, color=Visualizer.COLOR_PALETTE[0], edgecolor="black", linewidth=0.5)
-        for xi, val in zip(x, means):
-            axes[0].text(xi, val, f"{val:.1f}s", ha="center", va="bottom", fontsize=9)
+        for xi, val, std in zip(x, means, stds, strict=True):
+            axes[0].text(xi, val + std + time_pad, f"{val:.1f}s", ha="center", va="bottom", fontsize=9)
         axes[0].set_xticks(x)
         axes[0].set_xticklabels(names, fontsize=9)
         axes[0].set_ylabel("Seconds")
         axes[0].set_title("Training Time")
+        axes[0].set_ylim(0, max_time * _EFFICIENCY_TOP_HEADROOM_MULTIPLIER)
 
         # Inference throughput
         means = [r["inference_examples_per_sec_mean"] for r in rows]
         stds = [r["inference_examples_per_sec_std"] for r in rows]
+        max_tput = max((m + s for m, s in zip(means, stds, strict=True)), default=1.0)
+        tput_pad = _EFFICIENCY_LABEL_PAD_FRACTION * max_tput
         axes[1].bar(x, means, yerr=stds, capsize=5, color=Visualizer.COLOR_PALETTE[1], edgecolor="black", linewidth=0.5)
-        for xi, val in zip(x, means):
-            axes[1].text(xi, val, f"{val:.0f}", ha="center", va="bottom", fontsize=9)
+        for xi, val, std in zip(x, means, stds, strict=True):
+            axes[1].text(xi, val + std + tput_pad, f"{val:.0f}", ha="center", va="bottom", fontsize=9)
         axes[1].set_xticks(x)
         axes[1].set_xticklabels(names, fontsize=9)
         axes[1].set_ylabel("Examples / sec")
         axes[1].set_title("Inference Throughput")
+        axes[1].set_ylim(0, max_tput * _EFFICIENCY_TOP_HEADROOM_MULTIPLIER)
 
         # Parameter count
         params = [r["trainable_parameter_count"] for r in rows]
+        max_param = max(params, default=1)
+        param_pad = _EFFICIENCY_LABEL_PAD_FRACTION * max_param
         axes[2].bar(x, params, color=Visualizer.COLOR_PALETTE[2], edgecolor="black", linewidth=0.5)
-        for xi, val in zip(x, params):
-            axes[2].text(xi, val, f"{val / 1e6:.2f}M", ha="center", va="bottom", fontsize=9)
+        for xi, val in zip(x, params, strict=True):
+            axes[2].text(xi, val + param_pad, f"{val / 1e6:.2f}M", ha="center", va="bottom", fontsize=9)
         axes[2].set_xticks(x)
         axes[2].set_xticklabels(names, fontsize=9)
         axes[2].set_ylabel("Parameters")
         axes[2].set_title("Trainable Parameters")
+        axes[2].set_ylim(0, max_param * _EFFICIENCY_TOP_HEADROOM_MULTIPLIER)
 
-        fig.suptitle("Model Efficiency Comparison", fontsize=13, y=1.02)
+        fig.suptitle(f"Model Efficiency Comparison {_seed_scope_suffix(run_count)}", fontsize=13, y=1.02)
         Visualizer._save_figure(fig, output_path)
 
     @staticmethod

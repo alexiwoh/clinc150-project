@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
 
 from src.visualizers import ResultsVisualizer
+from src.visualizers.base import Visualizer
+from src.visualizers.results import _bounded_score_ylim
 
 _NUM_CLASSES = 5
 _LABEL_NAMES = ["alpha", "beta", "gamma", "delta", "oos"]
@@ -141,6 +145,48 @@ class TestPlotModelComparisonBar:
         ResultsVisualizer.plot_model_comparison_bar([_MODEL_STATS[0]], "Test F1", out)
         assert out.exists() and out.stat().st_size > 0
 
+    def test_zoomed_axis_and_label_above_error_cap(self, figures_dir: Path) -> None:
+        captured: dict[str, object] = {}
+
+        def _spy_save(fig: plt.Figure, path: Path) -> None:
+            ax = fig.axes[0]
+            captured["ylim"] = ax.get_ylim()
+            captured["title"] = ax.get_title()
+            captured["ylabel"] = ax.get_ylabel()
+            captured["text_y"] = [t.get_position()[1] for t in ax.texts]
+            captured["texts"] = [t.get_text() for t in ax.texts]
+            fig.savefig(path)
+            plt.close(fig)
+
+        out = figures_dir / "model_comparison_zoom.png"
+        with patch.object(Visualizer, "_save_figure", side_effect=_spy_save):
+            ResultsVisualizer.plot_model_comparison_bar(_MODEL_STATS, "Test Macro F1", out, run_count=3)
+
+        y_min, y_max = captured["ylim"]  # type: ignore[misc]
+        assert 0.75 <= y_min < 0.89
+        assert y_max <= 1.05
+        assert "3 seeds" in str(captured["title"])
+        assert "zoomed:" in str(captured["ylabel"])
+        for (_, mean, std), text_y, label_text in zip(
+            _MODEL_STATS,
+            captured["text_y"],  # type: ignore[arg-type]
+            captured["texts"],  # type: ignore[arg-type]
+            strict=True,
+        ):
+            assert text_y > mean + std
+            assert text_y < y_max
+            assert "±" in label_text
+
+    def test_bounded_ylim_preserves_zero_floor_for_lower_scores(self) -> None:
+        y_min, y_max = _bounded_score_ylim([0.6103, 0.5397, 0.4019], [0.0352, 0.0357, 0.0511])
+        assert y_min == 0.0
+        assert y_max == 1.0
+
+    def test_bounded_ylim_adds_headroom_near_unity(self) -> None:
+        y_min, y_max = _bounded_score_ylim([0.985, 0.975], [0.01, 0.01])
+        assert y_min >= 0.90
+        assert y_max > 0.995
+
 
 class TestPlotOosMetricsComparison:
     @pytest.fixture()
@@ -180,6 +226,29 @@ class TestPlotOosMetricsComparison:
         ResultsVisualizer.plot_oos_metrics_comparison(oos_rows, out)
         assert out.exists() and out.stat().st_size > 0
 
+    def test_labels_clear_error_bars(self, figures_dir: Path, oos_rows: list[dict]) -> None:
+        captured: dict[str, object] = {}
+
+        def _spy_save(fig: plt.Figure, path: Path) -> None:
+            ax = fig.axes[0]
+            captured["ylim"] = ax.get_ylim()
+            captured["title"] = ax.get_title()
+            captured["text_y"] = [t.get_position()[1] for t in ax.texts]
+            fig.savefig(path)
+            plt.close(fig)
+
+        out = figures_dir / "oos_comparison_spy.png"
+        with patch.object(Visualizer, "_save_figure", side_effect=_spy_save):
+            ResultsVisualizer.plot_oos_metrics_comparison(oos_rows, out, run_count=3)
+
+        _, y_max = captured["ylim"]  # type: ignore[misc]
+        assert "3 seeds" in str(captured["title"])
+        expected_caps = [
+            r[f"{k}_mean"] + r[f"{k}_std"] for k in ("oos_precision", "oos_recall", "oos_f1") for r in oos_rows
+        ]
+        for cap, text_y in zip(expected_caps, captured["text_y"], strict=True):  # type: ignore[arg-type]
+            assert cap < text_y < y_max
+
 
 class TestPlotEfficiencyComparison:
     @pytest.fixture()
@@ -213,7 +282,7 @@ class TestPlotEfficiencyComparison:
 
     def test_creates_file(self, figures_dir: Path, eff_rows: list[dict]) -> None:
         out = figures_dir / "efficiency.png"
-        ResultsVisualizer.plot_efficiency_comparison(eff_rows, out)
+        ResultsVisualizer.plot_efficiency_comparison(eff_rows, out, run_count=3)
         assert out.exists() and out.stat().st_size > 0
 
 
