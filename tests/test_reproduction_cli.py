@@ -34,6 +34,7 @@ from src.repeated_evaluation import (
         "run_report_figures.py",
         "run_error_analysis.py",
         "run_report_generation.py",
+        "inspect_predictions.py",
     ],
 )
 def test_reproduction_commands_start_in_fresh_process(script_name: str) -> None:

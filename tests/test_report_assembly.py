@@ -254,8 +254,9 @@ class TestAssembledReport:
     def test_written_to_disk(self, tmp_path: Path) -> None:
         report_dir = _build_report_dir(tmp_path)
         assemble_full_report(report_dir)
-        assert (report_dir / "full_report_draft.md").exists()
-        assert (report_dir / "full_report_draft.md").stat().st_size > 0
+        assert (report_dir / "report.md").exists()
+        assert (report_dir / "report.md").stat().st_size > 0
+        assert not (report_dir / "full_report_draft.md").exists()
 
     def test_section_order_matches_spec(self, tmp_path: Path) -> None:
         report_dir = _build_report_dir(tmp_path)
@@ -334,7 +335,7 @@ class TestValidation:
         _build_upstream(tmp_path)
         generate_report_manifest(report_dir)
         assemble_full_report(report_dir)
-        (report_dir / "full_report_draft.md").write_text("drifted report\n")
+        (report_dir / "report.md").write_text("drifted report\n")
         with ExitStack() as stack:
             stack.enter_context(patch("src.report.validation.REPORT_DIR", report_dir))
             stack.enter_context(patch("src.report.artifact_loader.PROJECT_ROOT", tmp_path))
@@ -458,3 +459,9 @@ def test_saved_report_figures_resolve_from_document(tmp_path: Path) -> None:
         assemble_full_report(report_dir)
         failures = validate_report_outputs(report_dir)
     assert sum("[R16]" in failure for failure in failures) == 2
+
+
+def test_committed_report_outputs_pass_validation() -> None:
+    """Ensure the repository's committed report bundle stays valid and drift-free in CI."""
+    failures = validate_report_outputs()
+    assert failures == [], f"Committed report validation failures: {failures}"

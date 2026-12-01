@@ -58,7 +58,7 @@ SECTION_GENERATORS: dict[str, Callable[[], SectionOutput]] = {
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Step 11: generate report section drafts and assembled report.")
+    parser = argparse.ArgumentParser(description="Generate report sections and assembled report.")
     parser.add_argument(
         "--sections",
         nargs="*",
@@ -91,7 +91,7 @@ def run_report_generation(sections: list[str] | None = None) -> bool:
     logger.info("Building report structure manifest...")
     generate_report_manifest()
 
-    logger.info("Assembling full report draft...")
+    logger.info("Assembling report...")
     assemble_full_report()
 
     logger.info("Running output validation...")
