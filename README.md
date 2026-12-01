@@ -24,6 +24,7 @@ Read the [full report](outputs/shared/report/full_report_draft.md) for methods, 
 
 ## Artifact guide
 
+- [System architecture](docs/architecture.md): pipeline stages, ledger and provenance contracts, and aggregate vs. representative metric scopes.
 - [Canonical comparison](outputs/shared/model_comparison_aggregate.json): full-precision metrics and run counts; [CSV](outputs/shared/model_comparison_aggregate.csv) for inspection.
 - [MLP](outputs/mlp/), [Text CNN](outputs/text_cnn/), and [BiLSTM](outputs/bilstm/): frozen settings, current run ledgers, per-run probabilities/predictions, aggregates, and representative diagnostics.
 - [Shared analysis](outputs/shared/analysis/) and [figures](outputs/shared/figures/): cross-model diagnostics and aggregate comparisons.
