@@ -20,7 +20,7 @@ TF-IDF + MLP has the highest mean test macro F1 in these recorded runs. This com
 
 OOS precision/recall/F1 use the classifier's argmax OOS label across all three runs. Probability-based AUROC and calibration diagnostics use one validation-selected representative run per model. Those diagnostics do not establish a deployable rejection threshold or general open-world OOS performance.
 
-Read the [full report](outputs/shared/report/full_report_draft.md) for methods, numerical tables, representative examples, limitations, and references. The [figure catalogue](outputs/shared/report/figure_catalogue.md) identifies each figure's data and scope. Limitations include the original tuning trial order, official split text overlaps with conflicting labels, heuristic error categories, and the BiLSTM's sensitivity to fixed right padding.
+Read the [full report](outputs/shared/report/report.md) for methods, numerical tables, representative examples, limitations, and references. The [figure catalogue](outputs/shared/report/figure_catalogue.md) identifies each figure's data and scope. Limitations include the original tuning trial order, official split text overlaps with conflicting labels, heuristic error categories, and the BiLSTM's sensitivity to fixed right padding.
 
 ## Artifact guide
 

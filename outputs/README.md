@@ -1,6 +1,6 @@
 # Experiment artifacts
 
-Current final results use `mlp/`, `text_cnn/`, and `bilstm/`: each model has frozen settings, current run ledgers, per-run predictions, aggregate metrics, and representative diagnostics. `shared/` contains the cross-model summaries, figure manifest, analysis, and [full report](shared/report/full_report_draft.md).
+Current final results use `mlp/`, `text_cnn/`, and `bilstm/`: each model has frozen settings, current run ledgers, per-run predictions, aggregate metrics, and representative diagnostics. `shared/` contains the cross-model summaries, figure manifest, analysis, and [full report](shared/report/report.md).
 
 Per-run metadata identifies the current training log and checkpoint. Older unreferenced logs may remain in those run directories as preserved historical evidence.
 
