@@ -28,7 +28,7 @@ Read the [full report](outputs/shared/report/full_report_draft.md) for methods, 
 - [Canonical comparison](outputs/shared/model_comparison_aggregate.json): full-precision metrics and run counts; [CSV](outputs/shared/model_comparison_aggregate.csv) for inspection.
 - [MLP](outputs/mlp/), [Text CNN](outputs/text_cnn/), and [BiLSTM](outputs/bilstm/): frozen settings, current run ledgers, per-run probabilities/predictions, aggregates, and representative diagnostics.
 - [Shared analysis](outputs/shared/analysis/) and [figures](outputs/shared/figures/): cross-model diagnostics and aggregate comparisons.
-- [Historical outputs](outputs/reports/README.md) and [small archive](outputs_small_archive/README.md): preserved earlier single-run experiments and tuning evidence, with their original scope.
+- [Legacy tuning tables](outputs/reports/README.md): preserved original hyperparameter search CSVs for explicit `--tuning-source legacy` extraction.
 
 Model weights are untracked. Retrain to obtain checkpoints and run their integrity checks. `src/predict.py` is a labeled placeholder for future inference work; the implemented workflow trains, evaluates, and reports saved experiments.
 

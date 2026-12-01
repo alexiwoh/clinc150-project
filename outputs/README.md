@@ -4,6 +4,6 @@ Current final results use `mlp/`, `text_cnn/`, and `bilstm/`: each model has fro
 
 Per-run metadata identifies the current training log and checkpoint. Older unreferenced logs may remain in those run directories as preserved historical evidence.
 
-`reports/`, `logs/`, and `figures/` preserve earlier single-run experiments and original tuning artifacts. Their metrics have a different experiment scope from the current repeated-run summaries. Earlier metadata does not establish the source, raw split identity, or effective initialization behavior retroactively. The original tuning CSVs remain available for deliberate frozen-config extraction.
+`reports/` retains the original single-run hyperparameter tuning CSVs (`*_tuning_results.csv`) so explicit `--tuning-source legacy` frozen-config extraction remains reproducible without cluttering the repository with superseded single-run probability arrays, logs, and figures.
 
-`../outputs_small_archive/` is historical. Model checkpoints are intentionally ignored and require training. Use the current ledgers to determine active run membership; directories alone do not establish it.
+Model checkpoints are intentionally ignored and require training. Use the current ledgers (`<model>/aggregate/run_ledger.json`) to determine active run membership; directories alone do not establish it.

@@ -1,5 +1,5 @@
-# Historical single-run reports and original tuning
+# Legacy hyperparameter tuning tables
 
-These artifacts preserve earlier experiments. Quote final repeated-run comparisons from [the current shared summaries](../shared/model_comparison_aggregate.json) and [full report](../shared/report/full_report_draft.md). Original tuning CSVs remain inputs for explicit `--tuning-source legacy` extraction; choosing that source preserves both the legacy and canonical tables.
+This directory retains the original hyperparameter search tables (`mlp_tuning_results.csv`, `text_cnn_tuning_results.csv`, and `bilstm_tuning_results.csv`) as inputs for explicit `--tuning-source legacy` frozen-config extraction. Choosing that source preserves both these legacy tables and the canonical copies under `outputs/<model>/tuning/tuning_results.csv`.
 
-Historical metadata lacks the complete identities recorded by the refreshed pipeline. Its nominal seed labels do not establish independent initialization, and earlier loss histories retain their original reduction behavior. The files are retained for reference without retroactive provenance claims.
+Superseded single-run evaluation dumps and probability arrays were removed to keep the repository focused on the canonical three-seed evaluation. Quote final repeated-run comparisons from [the current shared summaries](../shared/model_comparison_aggregate.json) and [full report](../shared/report/full_report_draft.md).
