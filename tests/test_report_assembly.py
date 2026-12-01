@@ -459,3 +459,9 @@ def test_saved_report_figures_resolve_from_document(tmp_path: Path) -> None:
         assemble_full_report(report_dir)
         failures = validate_report_outputs(report_dir)
     assert sum("[R16]" in failure for failure in failures) == 2
+
+
+def test_committed_report_outputs_pass_validation() -> None:
+    """Ensure the repository's committed report bundle stays valid and drift-free in CI."""
+    failures = validate_report_outputs()
+    assert failures == [], f"Committed report validation failures: {failures}"

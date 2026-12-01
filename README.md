@@ -1,5 +1,7 @@
 # CLINC150 Intent Classification and Out-of-Scope Detection
 
+[![CI](https://github.com/alexiwoh/clinc150-project/actions/workflows/ci.yml/badge.svg)](https://github.com/alexiwoh/clinc150-project/actions/workflows/ci.yml)
+
 A Python/PyTorch comparison of three lightweight text-classification pipelines: **TF-IDF + MLP**, **Text CNN**, and **BiLSTM**. The project includes frozen experiment settings, repeated training runs, probability diagnostics, error analysis, and a generated report.
 
 The official CLINC150 `plus` splits contain 150 supported intents and a labeled out-of-scope (OOS) class. These experiments train a **151-class supervised classifier**, including OOS examples in training. The splits contain 15,250 training, 3,100 validation, and 5,500 test examples. Vocabulary and TF-IDF fitting use training examples only.
