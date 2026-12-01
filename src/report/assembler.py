@@ -1,8 +1,8 @@
-"""Report structure manifest (Spec Section P) and assembled report draft (Spec Section Q/Q2).
+"""Report structure manifest (Spec Section P) and assembled report (Spec Section Q/Q2).
 
 Reads individual section drafts from ``outputs/shared/report/``, builds a
 master manifest mapping sections to source artifacts and associated figures,
-and assembles ``full_report_draft.md`` with a table of contents.
+and assembles ``report.md`` with a table of contents.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from src.constants import PROTOCOL_VERSION, SCHEMA_VERSION
 from src.report.artifact_loader import REPORT_DIR, load_json, write_json
 
 REPORT_TITLE = "Lightweight Deep Learning Models for Intent Classification and Out-of-Scope Detection on CLINC150"
+ASSEMBLED_REPORT_FILENAME = "report.md"
 
 
 @dataclass(frozen=True)
@@ -130,7 +131,7 @@ def generate_report_manifest(report_dir: Path | None = None) -> dict[str, Any]:
         "protocol_version": PROTOCOL_VERSION,
         "report_title": REPORT_TITLE,
         "sections": sections,
-        "assembled_report": "outputs/shared/report/full_report_draft.md",
+        "assembled_report": f"outputs/shared/report/{ASSEMBLED_REPORT_FILENAME}",
         "total_sections": len(sections),
         "total_figures": total_figures,
         "total_tables": total_tables,
@@ -185,14 +186,14 @@ def compose_full_report(report_dir: Path | None = None) -> str:
 
 
 def assemble_full_report(report_dir: Path | None = None) -> str:
-    """Build ``full_report_draft.md`` (Spec Sections Q / Q2).
+    """Build ``report.md`` (Spec Sections Q / Q2).
 
-    Assembles all section markdown drafts into one document with a table
+    Assembles all section markdown files into one document with a table
     of contents, consistent heading hierarchy, and a Data Sources note.
     """
     out = report_dir or REPORT_DIR
     report_text = compose_full_report(out)
-    report_path = out / "full_report_draft.md"
+    report_path = out / ASSEMBLED_REPORT_FILENAME
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(report_text)
     return report_text

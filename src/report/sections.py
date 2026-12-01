@@ -98,6 +98,25 @@ _REFERENCES: list[dict[str, str]] = [
 # ---------------------------------------------------------------------------
 
 
+_MODEL_DISPLAY_BY_ID: dict[str, str] = {m: m.display_name for m in ModelID}
+
+_FINDING_HEADINGS: dict[str, str] = {
+    "headline": "Overall Classification",
+    "calibration": "Probability Calibration",
+    "oos_detection": "OOS Detection",
+    "confusion": "Dominant Error Pattern",
+    "architecture": "Cross-Model Error Overlap",
+    "length": "Query-Length Sensitivity",
+    "efficiency": "Compute and Parameter Efficiency",
+    "recommendation": "Methodological Takeaway",
+}
+
+
+def _display_model_name(name_or_id: str) -> str:
+    """Resolve a raw model identifier to its human-readable display name."""
+    return _MODEL_DISPLAY_BY_ID.get(name_or_id, name_or_id)
+
+
 def _load(key: str) -> dict[str, Any]:
     """Load a well-known JSON artifact by registry key."""
     return load_json(resolve_repo_path(_ARTIFACTS[key]))
@@ -162,39 +181,42 @@ def generate_abstract() -> SectionOutput:
     run_count: int = best_f1["run_count"]
 
     goal = (
-        "Evaluate lightweight deep learning models for intent classification "
-        "and supervised out-of-scope (OOS) classification on the CLINC150 dataset."
+        "This study compares three lightweight text-classification pipelines for intent "
+        "classification and supervised out-of-scope (OOS) detection on the CLINC150 benchmark."
     )
     framing = (
-        "Comparison of a sparse-feature baseline (TF-IDF + MLP), a convolutional "
-        "sequence model (Text CNN), and a recurrent sequence model (BiLSTM)."
+        "It evaluates a sparse bag-of-ngrams baseline (TF-IDF + MLP), a sentence-level "
+        "convolutional network (Text CNN), and a bidirectional recurrent network (BiLSTM)."
     )
-    key_finding: str = eas["top_recommendation"]
+    key_finding: str = eas["top_recommendation"].rstrip()
+    if not key_finding.endswith("."):
+        key_finding = f"{key_finding}."
 
     f1_fmt = format_mean_std(best_f1["test_macro_f1_mean"], best_f1["test_macro_f1_std"])
     oos_fmt = format_mean_std(best_oos["oos_f1_mean"], best_oos["oos_f1_std"])
+    if best_f1["model_id"] == best_oos["model_id"]:
+        results_sentence = (
+            f"Across {run_count} independently seeded runs with frozen validation-selected hyperparameters, "
+            f"{best_f1['display_name']} achieved both the highest aggregate test macro F1 ({f1_fmt}) "
+            f"and the highest aggregate argmax OOS F1 ({oos_fmt})."
+        )
+    else:
+        results_sentence = (
+            f"Across {run_count} independently seeded runs with frozen validation-selected hyperparameters, "
+            f"{best_f1['display_name']} achieved the highest aggregate test macro F1 ({f1_fmt}), "
+            f"while {best_oos['display_name']} achieved the highest aggregate argmax OOS F1 ({oos_fmt})."
+        )
 
     md = "\n".join(
         [
             "## Abstract",
             "",
-            goal,
+            f"{goal} {framing} {_SUPERVISED_OOS_SCOPE}",
             "",
-            framing,
+            f"{results_sentence} {_DESCRIPTIVE_DISPERSION_NOTE}",
             "",
-            _SUPERVISED_OOS_SCOPE,
-            "",
-            f"Three models are compared: {', '.join(models)}.",
-            "",
-            f"**Headline Result**: {best_f1['display_name']} achieved the highest aggregate test macro F1 "
-            f"of {f1_fmt} across {run_count} repeated runs ({sources[0]}).",
-            "",
-            f"**OOS Classification**: {best_oos['display_name']} achieved the highest aggregate argmax OOS F1 "
-            f"of {oos_fmt} ({sources[1]}).",
-            "",
-            f"**Key Finding**: {key_finding} ({sources[2]}).",
-            "",
-            _DESCRIPTIVE_DISPERSION_NOTE,
+            f"Post-hoc error and probability diagnostics isolate where the three pipelines diverge "
+            f"beyond argmax accuracy. {key_finding}",
             "",
         ]
     )
@@ -1696,23 +1718,59 @@ def generate_key_findings() -> SectionOutput:
     eff_by = _rows_by_model(eff["rows"])
     length_source_artifacts = list(len_find.get("source_artifacts", [_ARTIFACTS["error_analysis_summary"]]))
 
+    headline_claim = (
+        f"{ModelID(hl['best_model']).display_name} achieved the highest aggregate test macro F1 at "
+        f"{format_mean_std(hl['test_macro_f1_mean'], hl['test_macro_f1_std'])} across the seeded runs."
+    )
+    calibration_claim = (
+        f"Lowest representative-run ECE was recorded by {_display_model_name(cal_find['best_calibrated'])} "
+        f"({format_ratio(cal_find['best_ece'])}), compared with {_display_model_name(cal_find['worst_calibrated'])} "
+        f"at the highest ECE ({format_ratio(cal_find['worst_ece'])})."
+    )
+    oos_claim = (
+        f"{ModelID(oos_find['best_model']).display_name} achieved the highest representative-run "
+        f"OOS-probability AUROC ({format_ratio(oos_find['best_auroc'])}) and AUPR "
+        f"({format_ratio(oos_find['best_aupr'])})."
+    )
+    confusion_claim = (
+        "Representative-run dominant heuristic error category by model: "
+        + ", ".join(f"{ModelID(k).display_name} (`{v}`)" for k, v in conf_find["dominant_error_categories"].items())
+        + "."
+    )
+    architecture_claim = (
+        f"All three models misclassified the same {arch_find['all_wrong_count']} test examples "
+        f"({format_ratio(arch_find['all_wrong_fraction'])}), whereas {arch_find['model_specific_count']} errors "
+        f"({format_ratio(arch_find['model_specific_fraction'])}) were unique to a single model "
+        f"(wrong-class agreement on shared errors: {format_ratio(arch_find['all_wrong_agreement'])})."
+    )
+    length_claim = (
+        f"Representative-run accuracy on short queries (at most {SHORT_QUERY_TOKEN_THRESHOLD} tokens): "
+        + ", ".join(
+            f"{mid.display_name} {format_ratio(len_find[mid]['short_accuracy'])}" for mid in ModelID if mid in len_find
+        )
+        + "."
+    )
+    efficiency_claim = (
+        "Parameter counts span "
+        + ", ".join(f"{mid.display_name} ({format_param_count(eff_by[mid]['parameter_count'])})" for mid in ModelID)
+        + "; mean batched evaluation throughput reached "
+        + ", ".join(
+            f"{mid.display_name} ({eff_by[mid]['inference_examples_per_sec_mean']:,.0f} ex/s)" for mid in ModelID
+        )
+        + "."
+    )
+
     findings: list[dict[str, Any]] = [
         {
             "finding_id": "headline",
             "category": "headline",
-            "claim": (
-                f"{ModelID(hl['best_model']).display_name} achieved the best aggregate test macro F1 of "
-                f"{format_mean_std(hl['test_macro_f1_mean'], hl['test_macro_f1_std'])}"
-            ),
+            "claim": headline_claim,
             "metric_value": hl["test_macro_f1_mean"],
             "metric_std": hl["test_macro_f1_std"],
             "source_artifact": hl["source_artifact"],
             "source_artifacts": [hl["source_artifact"]],
             "claim_id": "headline",
-            "claim_text": (
-                f"{ModelID(hl['best_model']).display_name} achieved the best aggregate test macro F1 of "
-                f"{format_mean_std(hl['test_macro_f1_mean'], hl['test_macro_f1_std'])}"
-            ),
+            "claim_text": headline_claim,
             "related_figure_types": ["model_comparison_test_macro_f1"],
             "related_figure_paths": build_structured_claim(
                 claim_id="headline",
@@ -1726,21 +1784,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "calibration",
             "category": "calibration",
-            "claim": (
-                f"Lowest representative-run ECE: {cal_find['best_calibrated']} "
-                f"({format_ratio(cal_find['best_ece'])}). "
-                f"Highest: {cal_find['worst_calibrated']} ({format_ratio(cal_find['worst_ece'])})"
-            ),
+            "claim": calibration_claim,
             "metric_value": cal_find["best_ece"],
             "metric_std": None,
             "source_artifact": cal_find["source_artifact"],
             "source_artifacts": [cal_find["source_artifact"]],
             "claim_id": "calibration",
-            "claim_text": (
-                f"Lowest representative-run ECE: {cal_find['best_calibrated']} "
-                f"({format_ratio(cal_find['best_ece'])}). "
-                f"Highest: {cal_find['worst_calibrated']} ({format_ratio(cal_find['worst_ece'])})"
-            ),
+            "claim_text": calibration_claim,
             "related_figure_types": ["calibration_comparison"],
             "related_figure_paths": build_structured_claim(
                 claim_id="calibration",
@@ -1754,21 +1804,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "oos_detection",
             "category": "oos_detection",
-            "claim": (
-                f"{ModelID(oos_find['best_model']).display_name} has the highest representative-run "
-                f"OOS-probability AUROC ({format_ratio(oos_find['best_auroc'])}), "
-                f"with AUPR = {format_ratio(oos_find['best_aupr'])}"
-            ),
+            "claim": oos_claim,
             "metric_value": oos_find["best_auroc"],
             "metric_std": None,
             "source_artifact": oos_find["source_artifact"],
             "source_artifacts": [oos_find["source_artifact"]],
             "claim_id": "oos_detection",
-            "claim_text": (
-                f"{ModelID(oos_find['best_model']).display_name} has the highest representative-run "
-                f"OOS-probability AUROC ({format_ratio(oos_find['best_auroc'])}), "
-                f"with AUPR = {format_ratio(oos_find['best_aupr'])}"
-            ),
+            "claim_text": oos_claim,
             "related_figure_types": ["oos_roc_comparison", "oos_pr_comparison"],
             "related_figure_paths": build_structured_claim(
                 claim_id="oos_detection",
@@ -1782,23 +1824,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "confusion",
             "category": "confusion",
-            "claim": (
-                "Representative-run dominant heuristic category per model: "
-                + ", ".join(
-                    f"{ModelID(k).display_name}: {v}" for k, v in conf_find["dominant_error_categories"].items()
-                )
-            ),
+            "claim": confusion_claim,
             "metric_value": None,
             "metric_std": None,
             "source_artifact": conf_find["source_artifact"],
             "source_artifacts": [conf_find["source_artifact"]],
             "claim_id": "confusion",
-            "claim_text": (
-                "Representative-run dominant heuristic category per model: "
-                + ", ".join(
-                    f"{ModelID(k).display_name}: {v}" for k, v in conf_find["dominant_error_categories"].items()
-                )
-            ),
+            "claim_text": confusion_claim,
             "related_figure_types": ["error_taxonomy", "top_confused_pairs"],
             "related_figure_paths": build_structured_claim(
                 claim_id="confusion",
@@ -1812,23 +1844,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "architecture",
             "category": "architecture",
-            "claim": (
-                f"{arch_find['all_wrong_count']} examples ({format_ratio(arch_find['all_wrong_fraction'])}) "
-                f"misclassified by all models; {arch_find['model_specific_count']} "
-                f"({format_ratio(arch_find['model_specific_fraction'])}) unique to one model. "
-                f"Agreement on wrong class: {format_ratio(arch_find['all_wrong_agreement'])}"
-            ),
+            "claim": architecture_claim,
             "metric_value": arch_find["all_wrong_fraction"],
             "metric_std": None,
             "source_artifact": arch_find["source_artifact"],
             "source_artifacts": [arch_find["source_artifact"]],
             "claim_id": "architecture",
-            "claim_text": (
-                f"{arch_find['all_wrong_count']} examples ({format_ratio(arch_find['all_wrong_fraction'])}) "
-                f"misclassified by all models; {arch_find['model_specific_count']} "
-                f"({format_ratio(arch_find['model_specific_fraction'])}) unique to one model. "
-                f"Agreement on wrong class: {format_ratio(arch_find['all_wrong_agreement'])}"
-            ),
+            "claim_text": architecture_claim,
             "related_figure_types": ["cross_model_error_overlap"],
             "related_figure_paths": build_structured_claim(
                 claim_id="architecture",
@@ -1842,27 +1864,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "length",
             "category": "length",
-            "claim": (
-                "Short-query accuracy: "
-                + ", ".join(
-                    f"{ModelID(k).display_name} {format_ratio(v['short_accuracy'])}"
-                    for k, v in len_find.items()
-                    if isinstance(v, dict) and "short_accuracy" in v
-                )
-            ),
+            "claim": length_claim,
             "metric_value": None,
             "metric_std": None,
             "source_artifact": _ARTIFACTS["error_analysis_summary"],
             "source_artifacts": length_source_artifacts,
             "claim_id": "length",
-            "claim_text": (
-                "Short-query accuracy: "
-                + ", ".join(
-                    f"{ModelID(k).display_name} {format_ratio(v['short_accuracy'])}"
-                    for k, v in len_find.items()
-                    if isinstance(v, dict) and "short_accuracy" in v
-                )
-            ),
+            "claim_text": length_claim,
             "related_figure_types": ["length_slice"],
             "related_figure_paths": build_structured_claim(
                 claim_id="length",
@@ -1876,33 +1884,13 @@ def generate_key_findings() -> SectionOutput:
         {
             "finding_id": "efficiency",
             "category": "efficiency",
-            "claim": (
-                "Parameter counts: "
-                + ", ".join(
-                    f"{mid.display_name} {format_param_count(eff_by[str(mid)]['parameter_count'])}" for mid in ModelID
-                )
-                + ". Inference throughput: "
-                + ", ".join(
-                    f"{mid.display_name} {eff_by[str(mid)]['inference_examples_per_sec_mean']:.0f} ex/s"
-                    for mid in ModelID
-                )
-            ),
+            "claim": efficiency_claim,
             "metric_value": None,
             "metric_std": None,
             "source_artifact": _ARTIFACTS["efficiency_summary_table"],
             "source_artifacts": [_ARTIFACTS["efficiency_summary_table"]],
             "claim_id": "efficiency",
-            "claim_text": (
-                "Parameter counts: "
-                + ", ".join(
-                    f"{mid.display_name} {format_param_count(eff_by[str(mid)]['parameter_count'])}" for mid in ModelID
-                )
-                + ". Inference throughput: "
-                + ", ".join(
-                    f"{mid.display_name} {eff_by[str(mid)]['inference_examples_per_sec_mean']:.0f} ex/s"
-                    for mid in ModelID
-                )
-            ),
+            "claim_text": efficiency_claim,
             "related_figure_types": ["model_efficiency_comparison"],
             "related_figure_paths": build_structured_claim(
                 claim_id="efficiency",
@@ -1946,10 +1934,8 @@ def generate_key_findings() -> SectionOutput:
         "",
     ]
     for idx, finding in enumerate(findings, start=1):
-        md_parts.append(
-            f"{idx}. **{finding['category'].replace('_', ' ').title()}**: "
-            f"{finding['claim']} ({finding['source_artifact']})"
-        )
+        heading = _FINDING_HEADINGS.get(finding["category"], finding["category"].replace("_", " ").title())
+        md_parts.append(f"{idx}. **{heading}**: {finding['claim']} (source: `{finding['source_artifact']}`)")
         note = render_related_figure_note(finding["related_figure_paths"])
         if note is not None:
             md_parts.append(note)

@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "protocol_version": "1.0",
-  "project_goal": "Evaluate lightweight deep learning models for intent classification and supervised out-of-scope (OOS) classification on the CLINC150 dataset.",
-  "project_framing": "Comparison of a sparse-feature baseline (TF-IDF + MLP), a convolutional sequence model (Text CNN), and a recurrent sequence model (BiLSTM).",
+  "project_goal": "This study compares three lightweight text-classification pipelines for intent classification and supervised out-of-scope (OOS) detection on the CLINC150 benchmark.",
+  "project_framing": "It evaluates a sparse bag-of-ngrams baseline (TF-IDF + MLP), a sentence-level convolutional network (Text CNN), and a bidirectional recurrent network (BiLSTM).",
   "models": [
     "TF-IDF + MLP",
     "Text CNN",

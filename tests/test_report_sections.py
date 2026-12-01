@@ -500,6 +500,8 @@ class TestAbstract:
         assert "aggregate argmax OOS F1" in markdown
         assert "population standard deviations" in markdown
         assert "not confidence intervals or significance tests" in markdown
+        assert "Evaluate lightweight" not in markdown
+        assert "outputs/shared/" not in markdown
 
 
 # ---------------------------------------------------------------------------
@@ -1015,12 +1017,28 @@ class TestKeyFindings:
         markdown, metadata = generate_key_findings()
         assert "not confidence intervals or significance tests" in markdown
         assert "architecture-only causal interpretation" in markdown
+        assert "**OOS Detection**:" in markdown
+        assert "**Oos Detection**" not in markdown
         calibration_claim = next(f["claim"] for f in metadata["findings"] if f["category"] == "calibration")
         assert "Lowest representative-run ECE" in calibration_claim
         assert "Best calibrated" not in calibration_claim
         oos = next(f["claim"] for f in metadata["findings"] if f["category"] == "oos_detection")
         assert "highest representative-run OOS-probability AUROC" in oos
         assert "best OOS detection" not in oos
+
+    def test_raw_model_ids_resolved_to_display_names(self, synth: Path) -> None:
+        from src.report.sections import generate_key_findings
+
+        eas_path = synth / "outputs/shared/analysis/error_analysis_summary.json"
+        eas = json.loads(eas_path.read_text())
+        eas["calibration"]["best_calibrated"] = "text_cnn"
+        eas["calibration"]["worst_calibrated"] = "bilstm"
+        _write(eas_path, eas)
+        markdown, metadata = generate_key_findings()
+        calibration_claim = next(f["claim"] for f in metadata["findings"] if f["category"] == "calibration")
+        assert "Text CNN" in calibration_claim
+        assert "BiLSTM" in calibration_claim
+        assert "text_cnn" not in markdown
 
 
 # ---------------------------------------------------------------------------

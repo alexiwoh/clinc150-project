@@ -1,5 +1,7 @@
 # CLINC150 Intent Classification and Out-of-Scope Detection
 
+[![CI](https://github.com/alexiwoh/clinc150-project/actions/workflows/ci.yml/badge.svg)](https://github.com/alexiwoh/clinc150-project/actions/workflows/ci.yml)
+
 A Python/PyTorch comparison of three lightweight text-classification pipelines: **TF-IDF + MLP**, **Text CNN**, and **BiLSTM**. The project includes frozen experiment settings, repeated training runs, probability diagnostics, error analysis, and a generated report.
 
 The official CLINC150 `plus` splits contain 150 supported intents and a labeled out-of-scope (OOS) class. These experiments train a **151-class supervised classifier**, including OOS examples in training. The splits contain 15,250 training, 3,100 validation, and 5,500 test examples. Vocabulary and TF-IDF fitting use training examples only.
@@ -20,16 +22,22 @@ TF-IDF + MLP has the highest mean test macro F1 in these recorded runs. This com
 
 OOS precision/recall/F1 use the classifier's argmax OOS label across all three runs. Probability-based AUROC and calibration diagnostics use one validation-selected representative run per model. Those diagnostics do not establish a deployable rejection threshold or general open-world OOS performance.
 
-Read the [full report](outputs/shared/report/full_report_draft.md) for methods, numerical tables, representative examples, limitations, and references. The [figure catalogue](outputs/shared/report/figure_catalogue.md) identifies each figure's data and scope. Limitations include the original tuning trial order, official split text overlaps with conflicting labels, heuristic error categories, and the BiLSTM's sensitivity to fixed right padding.
+Read the [full report](outputs/shared/report/report.md) for methods, numerical tables, representative examples, limitations, and references. The [figure catalogue](outputs/shared/report/figure_catalogue.md) identifies each figure's data and scope. Limitations include the original tuning trial order, official split text overlaps with conflicting labels, heuristic error categories, and the BiLSTM's sensitivity to fixed right padding.
 
 ## Artifact guide
 
+- [System architecture](docs/architecture.md): pipeline stages, ledger and provenance contracts, and aggregate vs. representative metric scopes.
 - [Canonical comparison](outputs/shared/model_comparison_aggregate.json): full-precision metrics and run counts; [CSV](outputs/shared/model_comparison_aggregate.csv) for inspection.
 - [MLP](outputs/mlp/), [Text CNN](outputs/text_cnn/), and [BiLSTM](outputs/bilstm/): frozen settings, current run ledgers, per-run probabilities/predictions, aggregates, and representative diagnostics.
 - [Shared analysis](outputs/shared/analysis/) and [figures](outputs/shared/figures/): cross-model diagnostics and aggregate comparisons.
-- [Historical outputs](outputs/reports/README.md) and [small archive](outputs_small_archive/README.md): preserved earlier single-run experiments and tuning evidence, with their original scope.
+- [Legacy tuning tables](outputs/reports/README.md): preserved original hyperparameter search CSVs for explicit `--tuning-source legacy` extraction.
 
-Model weights are untracked. Retrain to obtain checkpoints and run their integrity checks. `src/predict.py` is a labeled placeholder for future inference work; the implemented workflow trains, evaluates, and reports saved experiments.
+Model weights are untracked; retrain to obtain `.pt` checkpoints and run their bundle integrity checks. Committed representative-run test predictions can be queried directly on a fresh clone without checkpoints:
+
+```bash
+uv run --frozen python scripts/inspect_predictions.py --intent oos --outcome disagreed --limit 5
+uv run --frozen python scripts/inspect_predictions.py --query "italian" --limit 3
+```
 
 ## References and license
 
@@ -123,6 +131,4 @@ Training-loop timing includes validation and checkpoint writes, and excludes
 preprocessing, setup, and tuning. Per-example evaluation timing is batched
 throughput and excludes preprocessing and model loading.
 
-Predictions and reports are committed for inspection. Model weights are ignored;
-checkpoint integrity checks and new inference require training. To open the
-notebook environment, run `uv run --frozen jupyter notebook`.
+Predictions and reports are committed for inspection via `scripts/inspect_predictions.py` and the shared JSON/CSV tables. Model weights are ignored; checkpoint integrity checks and live model inference require training.

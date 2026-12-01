@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from src.enums import ModelID
-from src.report.assembler import compose_full_report
+from src.report.assembler import ASSEMBLED_REPORT_FILENAME, compose_full_report
 from src.report.artifact_loader import REPORT_DIR, load_json, resolve_repo_path
 
 EXPECTED_FILES: tuple[str, ...] = (
@@ -47,7 +47,7 @@ EXPECTED_FILES: tuple[str, ...] = (
     "reproducibility.md",
     "reproducibility.json",
     "report_structure.json",
-    "full_report_draft.md",
+    ASSEMBLED_REPORT_FILENAME,
 )
 
 _AGGREGATE_SOURCES: frozenset[str] = frozenset(
@@ -170,10 +170,10 @@ def validate_report_outputs(report_dir: Path | None = None) -> list[str]:
             if rows != upstream_rows:
                 failures.append(f"[R5] main_results table '{table['table_id']}': values differ from upstream {src}")
 
-    # Check 6: full_report_draft.md exists and is non-empty
-    report_path = out / "full_report_draft.md"
+    # Check 6: report.md exists and is non-empty
+    report_path = out / ASSEMBLED_REPORT_FILENAME
     if report_path.exists() and report_path.stat().st_size == 0:
-        failures.append("[R6] full_report_draft.md is empty")
+        failures.append(f"[R6] {ASSEMBLED_REPORT_FILENAME} is empty")
 
     # Check links from each Markdown document, not the repository root.
     for markdown_path in out.glob("*.md"):
@@ -256,7 +256,7 @@ def validate_report_outputs(report_dir: Path | None = None) -> list[str]:
         expected_report = compose_full_report(out)
         actual_report = report_path.read_text()
         if actual_report != expected_report:
-            failures.append("[R13] full_report_draft.md does not match the current section markdown assembly")
+            failures.append(f"[R13] {ASSEMBLED_REPORT_FILENAME} does not match the current section markdown assembly")
 
     # Check 14: every related_figure_paths entry resolves to the manifest and disk
     manifest_paths: set[str] = set()

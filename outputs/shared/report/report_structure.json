@@ -260,7 +260,7 @@
       "tables": []
     }
   ],
-  "assembled_report": "outputs/shared/report/full_report_draft.md",
+  "assembled_report": "outputs/shared/report/report.md",
   "total_sections": 14,
   "total_figures": 62,
   "total_tables": 5
