@@ -44,4 +44,5 @@ Every table, figure, and structured report claim carries an explicit `data_scope
 - `src/repeated_evaluation.py`, `src/run_ledger.py`, `src/provenance.py`, `src/experiment_tracking.py`: Multi-seed orchestration, ledger resolution, content hashing, and cross-model aggregation.
 - `src/visualizers/`, `src/report_figure_generation.py`: Matplotlib plotting primitives and manifest-tracked figure orchestration.
 - `src/analysis/`: Calibration, OOS threshold curves, heuristic error taxonomy, confidence/length slicing, cross-model error overlap, and deterministic example curation.
+- `src/predict.py`, `scripts/inspect_predictions.py`: Ledger-verified streaming and side-by-side CLI inspection of committed representative-run test predictions.
 - `src/report/`: Section generators, Markdown table formatters, report assembler, preflight checks, and `[R1]`–`[R16]` output validators.

@@ -30,7 +30,12 @@ Read the [full report](outputs/shared/report/report.md) for methods, numerical t
 - [Shared analysis](outputs/shared/analysis/) and [figures](outputs/shared/figures/): cross-model diagnostics and aggregate comparisons.
 - [Legacy tuning tables](outputs/reports/README.md): preserved original hyperparameter search CSVs for explicit `--tuning-source legacy` extraction.
 
-Model weights are untracked. Retrain to obtain checkpoints and run their integrity checks. `src/predict.py` is a labeled placeholder for future inference work; the implemented workflow trains, evaluates, and reports saved experiments.
+Model weights are untracked; retrain to obtain `.pt` checkpoints and run their bundle integrity checks. Committed representative-run test predictions can be queried directly on a fresh clone without checkpoints:
+
+```bash
+uv run --frozen python scripts/inspect_predictions.py --intent oos --outcome disagreed --limit 5
+uv run --frozen python scripts/inspect_predictions.py --query "italian" --limit 3
+```
 
 ## References and license
 
@@ -124,6 +129,4 @@ Training-loop timing includes validation and checkpoint writes, and excludes
 preprocessing, setup, and tuning. Per-example evaluation timing is batched
 throughput and excludes preprocessing and model loading.
 
-Predictions and reports are committed for inspection. Model weights are ignored;
-checkpoint integrity checks and new inference require training. To open the
-notebook environment, run `uv run --frozen jupyter notebook`.
+Predictions and reports are committed for inspection via `scripts/inspect_predictions.py` and the shared JSON/CSV tables. Model weights are ignored; checkpoint integrity checks and live model inference require training.
