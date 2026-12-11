@@ -8,7 +8,7 @@ Covers:
 - Most-confused-pairs table schema and content
 - Representative-examples index structure
 - Figure-manifest completeness
-- Step 10 handoff bundle path validation
+- Error-analysis handoff bundle path validation
 - Representative misclassification extraction
 """
 
@@ -656,7 +656,7 @@ class TestFigureManifest:
         assert "stopping_epoch" not in agg_entry
 
 
-# ── Step 10 handoff ──────────────────────────────────────────────────────
+# ── Error-analysis handoff ───────────────────────────────────────────────
 
 
 class TestStep10Handoff:

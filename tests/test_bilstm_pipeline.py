@@ -313,7 +313,7 @@ class TestBiLSTMConfigToDict:
 
 
 # ---------------------------------------------------------------------------
-# Trainer generalization: model-agnostic (spec V2)
+# Trainer generalization: model-agnostic
 # ---------------------------------------------------------------------------
 
 

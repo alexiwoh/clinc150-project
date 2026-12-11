@@ -1,4 +1,4 @@
-"""CLI entry point for Step 11: report generation.
+"""CLI entry point for report generation.
 
 Usage::
 
@@ -74,7 +74,7 @@ def run_report_generation(sections: list[str] | None = None) -> bool:
 
     Returns ``True`` on success.
     """
-    logger.info("Step 11: Report generation starting.")
+    logger.info("Report generation starting.")
 
     logger.info("Running preflight validation...")
     validate_artifacts()
@@ -103,7 +103,7 @@ def run_report_generation(sections: list[str] | None = None) -> bool:
             logger.error("  %s", msg)
         return False
 
-    logger.info("Step 11 complete: all validation checks passed.")
+    logger.info("Report generation complete: all validation checks passed.")
     return True
 
 
@@ -113,7 +113,7 @@ def main(argv: list[str] | None = None) -> None:
     args = _parse_args(argv)
 
     print("=" * 60)
-    print("  CLINC150 Report Generation (Step 11)")
+    print("  CLINC150 Report Generation")
     print("=" * 60)
     print(f"  Sections: {args.sections or 'all'}")
     print()

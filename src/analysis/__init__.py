@@ -1,4 +1,4 @@
-"""Error analysis package for Step 10 of the CLINC150 project.
+"""Error analysis package for the CLINC150 project.
 
 Provides modular error analysis: calibration, OOS threshold analysis,
 error taxonomy, confidence stratification, slicing, cross-model comparison,

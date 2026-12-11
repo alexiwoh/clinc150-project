@@ -1,4 +1,4 @@
-"""Section G: Confidence-stratified error analysis and high-confidence error identification."""
+"""Confidence-stratified error analysis and high-confidence error identification."""
 
 from __future__ import annotations
 

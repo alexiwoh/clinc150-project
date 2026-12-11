@@ -14,7 +14,7 @@ ARTIFACTS_DIR: Path = DATA_DIR / "artifacts"
 
 OUTPUTS_DIR: Path = PROJECT_ROOT / "outputs"
 
-# Legacy flat output directories (backward-compatible with Steps 4-6 scripts)
+# Legacy flat output directories (backward-compatible with single-run training scripts)
 CHECKPOINTS_DIR: Path = OUTPUTS_DIR / "checkpoints"
 FIGURES_DIR: Path = OUTPUTS_DIR / "figures"
 LOGS_DIR: Path = OUTPUTS_DIR / "logs"

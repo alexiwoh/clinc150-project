@@ -1,4 +1,4 @@
-"""Results-level visualizations for model evaluation (Steps 4-9).
+"""Results-level visualizations for model evaluation.
 
 All methods accept pre-extracted plain Python data (DataFrames, lists,
 dicts) so they have no dependency on model objects and can be reused

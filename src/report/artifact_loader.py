@@ -1,7 +1,7 @@
 """Artifact loading, path resolution, and section I/O for report generation.
 
 Provides thin wrappers for JSON loading, repo-relative path normalization,
-Step 11 handoff resolution, and section (md + json) persistence.
+report handoff resolution, and section (md + json) persistence.
 """
 
 from __future__ import annotations

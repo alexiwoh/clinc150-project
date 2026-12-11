@@ -1,4 +1,4 @@
-"""Step 5 entry point: full Text CNN experiment pipeline.
+"""Entry point for the full Text CNN experiment pipeline.
 
 Runs default training, staged hyperparameter tuning, selects the best model,
 performs final test evaluation, and saves all artifacts. Includes a fresh-process
@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s", str
 
 def main() -> None:
     print("=" * 60)
-    print("  Step 5: Text CNN — Full Experiment Pipeline")
+    print("  Text CNN — Full Experiment Pipeline")
     print("=" * 60)
 
     experiment = run_text_cnn_experiment()
@@ -25,7 +25,7 @@ def main() -> None:
     test = experiment["test_results"]
 
     print(f"\n{'=' * 60}")
-    print("  Step 5 COMPLETE — Final Summary")
+    print("  Text CNN Experiment COMPLETE — Final Summary")
     print("=" * 60)
     print(f"  Best run:            {experiment['best_run_name']}")
     print(f"  Test accuracy:       {test['test_accuracy']:.4f}")

@@ -1,6 +1,6 @@
-"""Step 4 entry point: train, tune, and evaluate the TF-IDF + MLP baseline.
+"""Entry point to train, tune, and evaluate the TF-IDF + MLP baseline.
 
-Also runs a Step 5/6 readiness smoke test to verify token-sequence
+Also runs a neural pipeline readiness smoke test to verify token-sequence
 DataLoaders can still be reconstructed from saved preprocessing artifacts.
 """
 
@@ -21,8 +21,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s", str
 logger = logging.getLogger(__name__)
 
 
-def _step56_smoke_test() -> None:
-    """Verify token-sequence DataLoaders can be reconstructed (spec U2).
+def _neural_pipeline_smoke_test() -> None:
+    """Verify token-sequence DataLoaders can be reconstructed for neural models.
 
     Token-sequence tensors are not saved to disk. This smoke test
     reconstructs them by running the preprocessing pipeline and wrapping
@@ -30,7 +30,7 @@ def _step56_smoke_test() -> None:
     batch shapes and dtypes.
     """
     print(f"\n{'=' * 60}")
-    print("  Step 5/6 Readiness Smoke Test")
+    print("  Neural Pipeline Readiness Smoke Test")
     print("=" * 60)
 
     ds: CLINCDataset = CLINCDataset.load(DATASET_CONFIG)
@@ -67,19 +67,19 @@ def _step56_smoke_test() -> None:
             f" | label={list(batch_y.shape)} dtype={batch_y.dtype}"
         )
 
-    print("  Step 5/6 smoke test PASSED")
+    print("  Neural pipeline smoke test PASSED")
 
 
 def main() -> None:
     print("=" * 60)
-    print("  Step 4: TF-IDF + MLP Baseline")
+    print("  TF-IDF + MLP Baseline")
     print("=" * 60)
 
     experiment_results = run_mlp_experiment()
 
     test_results = experiment_results["test_results"]
     print(f"\n{'=' * 60}")
-    print("  Step 4 COMPLETE — Final Summary")
+    print("  TF-IDF + MLP Baseline — Final Summary")
     print(f"{'=' * 60}")
     print(f"  Best run:            {experiment_results['best_run_name']}")
     print(f"  Test accuracy:       {test_results['test_accuracy']:.4f}")
@@ -92,10 +92,10 @@ def main() -> None:
     print(f"  Trainable params:    {test_results['trainable_parameters']:,}")
     print(f"  Checkpoint:          {test_results['checkpoint_path']}")
 
-    _step56_smoke_test()
+    _neural_pipeline_smoke_test()
 
     print(f"\n{'=' * 60}")
-    print("  Step 4 COMPLETE")
+    print("  TF-IDF + MLP Baseline COMPLETE")
     print("=" * 60)
 
 

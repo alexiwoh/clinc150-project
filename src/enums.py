@@ -9,7 +9,7 @@ class ModelID(StrEnum):
     """Canonical model identifiers with associated metadata.
 
     Each member carries a display name and the legacy tuning CSV filename
-    from the Steps 4-6 flat layout.  Use ``tuple(ModelID)`` where
+    from the flat ``outputs/reports/`` layout.  Use ``tuple(ModelID)`` where
     ``CANONICAL_MODEL_IDS`` was previously used.
     """
 
@@ -31,7 +31,7 @@ class ModelID(StrEnum):
 
     @property
     def legacy_tuning_filename(self) -> str:
-        """Tuning CSV filename from the Steps 4-6 flat ``outputs/reports/`` layout."""
+        """Tuning CSV filename from the legacy flat ``outputs/reports/`` layout."""
         return self._legacy_tuning_filename
 
     @property

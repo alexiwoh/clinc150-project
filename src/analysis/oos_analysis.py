@@ -1,4 +1,4 @@
-"""Sections D + F: OOS threshold analysis and OOS error deep dive."""
+"""OOS threshold analysis and OOS error deep dive."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Section D: OOS threshold analysis
+# OOS threshold analysis
 # ---------------------------------------------------------------------------
 
 
@@ -223,7 +223,7 @@ def generate_oos_threshold_comparison(
 
 
 # ---------------------------------------------------------------------------
-# Section F: OOS error deep dive
+# OOS error deep dive
 # ---------------------------------------------------------------------------
 
 

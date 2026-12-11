@@ -1,4 +1,4 @@
-"""Sections J + K: Per-class deep dive and cross-run confusion stability."""
+"""Per-class deep dive and cross-run confusion stability."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Section J: Per-class deep dive (worst classes)
+# Per-class deep dive (worst classes)
 # ---------------------------------------------------------------------------
 
 
@@ -170,7 +170,7 @@ def _plot_worst_classes_heatmap(
 
 
 # ---------------------------------------------------------------------------
-# J2: Cross-model worst-class comparison
+# Cross-model worst-class comparison
 # ---------------------------------------------------------------------------
 
 
@@ -206,7 +206,7 @@ def generate_worst_classes_comparison(
 
 
 # ---------------------------------------------------------------------------
-# Section K: Cross-run confusion stability
+# Cross-run confusion stability
 # ---------------------------------------------------------------------------
 
 

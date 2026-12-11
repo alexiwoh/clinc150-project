@@ -1,4 +1,4 @@
-"""Training-level visualizations for monitoring experiments (Steps 4-6 and 9).
+"""Training-level visualizations for monitoring experiments.
 
 All methods accept pre-extracted plain Python data (lists of epoch-record
 dicts) so they have no dependency on model or trainer objects and can be

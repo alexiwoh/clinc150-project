@@ -552,7 +552,7 @@ class TestPreflightValidation:
 
 
 # ---------------------------------------------------------------------------
-# TestErrorTaxonomy (Section E categorization logic)
+# TestErrorTaxonomy (error taxonomy categorization logic)
 # ---------------------------------------------------------------------------
 
 

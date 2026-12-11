@@ -1,9 +1,9 @@
-"""Output validation for report generation (Spec Section R).
+"""Output validation for report generation.
 
-Implements the base validation checks from the spec plus report-drift,
-claim-to-figure, and provenance assertions introduced for caption and
-figure-link automation. Returns a list of failure messages; an empty list
-means all checks passed.
+Implements the core output validation checks plus report-drift,
+claim-to-figure, and provenance assertions for caption and figure-link
+automation. Returns a list of failure messages; an empty list means all
+checks passed.
 """
 
 from __future__ import annotations

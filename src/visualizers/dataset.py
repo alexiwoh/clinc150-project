@@ -1,4 +1,4 @@
-"""Dataset-level visualizations for CLINC150 exploration (Step 2).
+"""Dataset-level visualizations for CLINC150 exploration.
 
 All methods accept pre-extracted plain Python data (dicts, lists) so they
 have no dependency on ``CLINCDataset`` and can be reused or tested with

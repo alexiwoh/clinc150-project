@@ -375,7 +375,7 @@ def _build_run_summary(results: dict[str, Any], run_name: str) -> dict[str, Any]
 
 
 # ======================================================================
-# Text CNN evaluation (Step 5)
+# Text CNN evaluation
 # ======================================================================
 
 
@@ -578,7 +578,7 @@ def _save_text_cnn_artifacts(results: dict[str, Any], reports_dir: Path | str) -
     }
     (reports_dir / "text_cnn_comparison_row.json").write_text(json.dumps(comparison_row, indent=2))
 
-    # Run summary (all 36 spec Q fields)
+    # Run summary (36 core fields + extra metadata)
     run_name = training_result.get("run_name", "unknown")
     run_summary = _build_text_cnn_run_summary(results, training_result, metadata, run_name)
     (reports_dir / f"text_cnn_run_summary_{run_name}.json").write_text(json.dumps(run_summary, indent=2))
@@ -619,7 +619,7 @@ def _build_text_cnn_run_summary(
     metadata: NeuralMetadata,
     run_name: str,
 ) -> dict[str, Any]:
-    """Build the full 36-field run summary for spec Q."""
+    """Build the complete run summary payload for Text CNN."""
     config = results["config"]
     return {
         # 1-3
@@ -712,7 +712,7 @@ def _build_text_cnn_run_summary(
             "python_version": training_result.get("python_version", platform.python_version()),
             "pytorch_version": training_result.get("pytorch_version", torch.__version__),
         },
-        # Extra fields from spec
+        # Additional run-policy metadata
         "final_model_selection_rule": "single best validation run used directly; no retraining",
         "tie_break_policy": (
             "when val macro F1 within 1e-4: (1) lower val loss, (2) fewer trainable params, "
@@ -734,7 +734,7 @@ def _build_text_cnn_run_summary(
 
 
 # ======================================================================
-# BiLSTM evaluation (Step 6)
+# BiLSTM evaluation
 # ======================================================================
 
 
@@ -969,7 +969,7 @@ def _build_bilstm_run_summary(
     metadata: NeuralMetadata,
     run_name: str,
 ) -> dict[str, Any]:
-    """Build the full 43+ field run summary for BiLSTM (spec R)."""
+    """Build the complete run summary payload for BiLSTM."""
     config = results["config"]
     num_layers = config.get("num_layers", 1)
     bidirectional = config.get("bidirectional", True)
@@ -1055,7 +1055,7 @@ def _build_bilstm_run_summary(
         "confidence_saving_decision": "test-split softmax probabilities saved to bilstm_confidences.npz",
         "dataloader_generator_seed": config.get("dataloader_seed", 42),
         "training_seed": config.get("random_seed", 42),
-        # BiLSTM-specific fields (spec R additions)
+        # BiLSTM-specific fields
         "model_architecture": "BiLSTM sentence classifier",
         "hidden_dim": config.get("hidden_dim", 128),
         "num_layers": num_layers,

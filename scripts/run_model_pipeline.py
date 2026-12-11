@@ -1,6 +1,6 @@
 """Canonical pipeline runner for tuning reuse, repeated evaluation, tracking, and visualization.
 
-This is the primary user-facing entry point for Steps 7-9 of the CLINC150 project.
+This is the primary user-facing entry point for the CLINC150 evaluation pipeline.
 It orchestrates frozen-config extraction, repeated final runs, artifact tracking, and
 figure generation across all three models.
 
@@ -138,7 +138,7 @@ def main(argv: list[str] | None = None) -> None:
     # Report-ready figure generation and error-analysis handoff
     visualization_success = run_report_figure_generation(models)
 
-    # Error analysis (Step 10)
+    # Error analysis
     analysis_success = run_error_analysis(models)
 
     print("=" * 60)

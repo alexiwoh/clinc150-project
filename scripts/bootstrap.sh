@@ -77,8 +77,6 @@ dependencies = [
   "numpy",
   "matplotlib",
   "tqdm",
-  "jupyter",
-  "ipykernel",
 ]
 
 [dependency-groups]
@@ -103,6 +101,3 @@ echo
 echo "==> Done."
 echo "To activate the environment later, run:"
 echo "   source ${VENV_DIR}/bin/activate"
-echo
-echo "Then start Jupyter if needed with:"
-echo "   jupyter notebook"

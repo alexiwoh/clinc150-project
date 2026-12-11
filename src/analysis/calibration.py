@@ -1,4 +1,4 @@
-"""Section C: Calibration metrics and figures (ECE, MCE, Brier, NLL, confidence stats)."""
+"""Calibration metrics and figures (ECE, MCE, Brier, NLL, confidence stats)."""
 
 from __future__ import annotations
 

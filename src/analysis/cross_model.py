@@ -1,4 +1,4 @@
-"""Section I: Cross-model comparative error analysis."""
+"""Cross-model comparative error analysis."""
 
 from __future__ import annotations
 

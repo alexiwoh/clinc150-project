@@ -22,7 +22,7 @@
 
 ## OOS Evaluation Strategy
 
-Multiclass classification with an explicit OOS class (label 42). All models classify into 151 classes; OOS precision/recall/F1 computed directly from class-42 predictions. Threshold-based OOS detection is deferred to stretch goals (Step 12).
+Multiclass classification with an explicit OOS class (label 42). All models classify into 151 classes; OOS precision/recall/F1 computed directly from class-42 predictions. Threshold-based OOS diagnostics are evaluated separately via post-hoc ROC/PR analysis.
 
 ## Quirks and Caveats
 

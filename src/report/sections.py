@@ -1,4 +1,4 @@
-"""Report section generators (Spec Sections B–H, J–O).
+"""Report section generators.
 
 Each public function loads its source artifacts, generates a Markdown section
 draft and a JSON-serializable metadata dict matching the artifact contract,
@@ -159,12 +159,12 @@ def _append_related_figure_note(lines: list[str], claim: StructuredClaim) -> Non
 
 
 # ---------------------------------------------------------------------------
-# Section B: Abstract / project summary
+# Abstract / project summary
 # ---------------------------------------------------------------------------
 
 
 def generate_abstract() -> SectionOutput:
-    """Spec section B / B2."""
+    """Generate the Abstract section and structured metadata."""
     agg = _load("model_comparison_aggregate")
     oos = _load("oos_summary_table")
     eas = _load("error_analysis_summary")
@@ -244,12 +244,12 @@ def generate_abstract() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section C: Dataset description
+# Dataset description
 # ---------------------------------------------------------------------------
 
 
 def generate_dataset_description() -> SectionOutput:
-    """Spec section C / C2."""
+    """Generate the Dataset Description section and structured metadata."""
     ds = _load("dataset_summary")
     source = _ARTIFACTS["dataset_summary"]
     splits = ds["split_sizes"]
@@ -335,12 +335,12 @@ def generate_dataset_description() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section D: Preprocessing summary
+# Preprocessing summary
 # ---------------------------------------------------------------------------
 
 
 def generate_preprocessing_summary() -> SectionOutput:
-    """Spec section D / D2."""
+    """Generate the Preprocessing Summary section and structured metadata."""
     pp = _load("preprocessing_summary")
     source = _ARTIFACTS["preprocessing_summary"]
     oov = pp["oov_stats"]
@@ -432,12 +432,12 @@ def generate_preprocessing_summary() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section E: Model architectures
+# Model architectures
 # ---------------------------------------------------------------------------
 
 
 def generate_model_architectures() -> SectionOutput:
-    """Spec section E / E2."""
+    """Generate the Model Architectures section and structured metadata."""
     eff = _load("efficiency_summary_table")
     pp = _load("preprocessing_summary")
     eff_by = _rows_by_model(eff["rows"])
@@ -546,12 +546,12 @@ def generate_model_architectures() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section F: Experimental setup
+# Experimental setup
 # ---------------------------------------------------------------------------
 
 
 def generate_experimental_setup() -> SectionOutput:
-    """Spec section F / F2."""
+    """Generate the Experimental Setup section and structured metadata."""
     proto = _load("evaluation_protocol")
     pc = proto["protocol_config"]
     configs = {mid: _load_frozen(mid) for mid in ModelID}
@@ -650,12 +650,12 @@ def generate_experimental_setup() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section G: Main results tables
+# Main results tables
 # ---------------------------------------------------------------------------
 
 
 def generate_main_results() -> SectionOutput:
-    """Spec section G / G2 / G3."""
+    """Generate the Main Results section, Markdown tables, and structured metadata."""
     agg = _load("model_comparison_aggregate")
     oos = _load("oos_summary_table")
     ext = _load("extended_metrics_comparison")
@@ -951,12 +951,12 @@ def generate_main_results() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section H: OOS detection results
+# OOS detection results
 # ---------------------------------------------------------------------------
 
 
 def generate_oos_detection() -> SectionOutput:
-    """Spec section H / H2."""
+    """Generate the OOS Detection Results section and structured metadata."""
     oos = _load("oos_summary_table")
     thresh = _load("oos_threshold_comparison")
     fa = _load("oos_false_accept_comparison")
@@ -1171,12 +1171,12 @@ def generate_oos_detection() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section J: Error analysis discussion
+# Error analysis discussion
 # ---------------------------------------------------------------------------
 
 
 def generate_error_analysis() -> SectionOutput:
-    """Spec section J / J2."""
+    """Generate the Error Analysis Discussion section and structured metadata."""
     tax = _load("error_taxonomy_summary")
     cal = _load("calibration_summary")
     cross = _load("cross_model_error_comparison")
@@ -1487,7 +1487,7 @@ def generate_error_analysis() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section K: Representative examples
+# Representative examples
 # ---------------------------------------------------------------------------
 
 
@@ -1553,7 +1553,7 @@ def _select_examples(all_examples: list[dict[str, Any]]) -> list[dict[str, Any]]
 
 
 def generate_representative_examples() -> SectionOutput:
-    """Spec section K / K2."""
+    """Generate the Representative Examples section and structured metadata."""
     curated = _load("curated_report_examples")
     source = _ARTIFACTS["curated_report_examples"]
     figure_entries = load_figure_manifest_entries()
@@ -1689,12 +1689,12 @@ def generate_representative_examples() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section L: Key findings
+# Key findings
 # ---------------------------------------------------------------------------
 
 
 def generate_key_findings() -> SectionOutput:
-    """Spec section L / L2."""
+    """Generate the Key Findings section and structured metadata."""
     eas = _load("error_analysis_summary")
     eff = _load("efficiency_summary_table")
     figure_entries = load_figure_manifest_entries()
@@ -1947,7 +1947,7 @@ def generate_key_findings() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section M: Limitations
+# Limitations
 # ---------------------------------------------------------------------------
 
 _ANALYSIS_LIMITATIONS: list[str] = [
@@ -1981,7 +1981,7 @@ _PROJECT_LIMITATIONS: list[str] = [
 
 
 def generate_limitations() -> SectionOutput:
-    """Spec section M / M2."""
+    """Generate the Limitations section and structured metadata."""
     source = _ARTIFACTS["error_analysis_notes"]
 
     analysis_bullets = [f"- {lim}" for lim in _ANALYSIS_LIMITATIONS]
@@ -2011,7 +2011,7 @@ def generate_limitations() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section N: Future improvements
+# Future improvements
 # ---------------------------------------------------------------------------
 
 _HIGH_PRIORITY: list[dict[str, str]] = [
@@ -2093,7 +2093,7 @@ _LOWER_PRIORITY: list[dict[str, str]] = [
 
 
 def generate_future_improvements() -> SectionOutput:
-    """Spec section N / N2."""
+    """Generate the Future Improvements section and structured metadata."""
     source = _ARTIFACTS["error_analysis_summary"]
 
     def _fmt_items(items: list[dict[str, str]]) -> list[str]:
@@ -2130,12 +2130,12 @@ def generate_future_improvements() -> SectionOutput:
 
 
 # ---------------------------------------------------------------------------
-# Section O: Reproducibility
+# Reproducibility
 # ---------------------------------------------------------------------------
 
 
 def generate_reproducibility() -> SectionOutput:
-    """Spec section O / O2."""
+    """Generate the Reproducibility section and structured metadata."""
     proto = _load("evaluation_protocol")
     eff = _load("efficiency_summary_table")
     sources = [_ARTIFACTS["evaluation_protocol"], _ARTIFACTS["efficiency_summary_table"]]

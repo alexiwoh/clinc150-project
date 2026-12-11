@@ -1,4 +1,4 @@
-"""Tests for the repeated-run evaluation protocol (Step 7, spec L).
+"""Tests for the repeated-run evaluation protocol.
 
 Covers:
 - Frozen-config extraction from tuning CSV (correct winning row selected)
@@ -936,7 +936,7 @@ class TestCrossModelArtifactParity:
     """Verify all three models produce the same set of required per-run files."""
 
     def test_required_file_list_matches_spec(self) -> None:
-        """The set of required per-run files matches spec D2."""
+        """The set of required per-run files matches the expected artifact contract."""
         spec_files = {
             "run_metadata.json",
             "validation_metrics.json",

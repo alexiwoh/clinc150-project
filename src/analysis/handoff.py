@@ -1,4 +1,4 @@
-"""Section N: Step 11 handoff generation and figure manifest update."""
+"""Report handoff generation and figure manifest update."""
 
 from __future__ import annotations
 
@@ -128,7 +128,7 @@ def generate_step11_handoff(
     model_ids: list[ModelID],
     figure_records: list[FigureRecord],
 ) -> dict[str, Any]:
-    """Create step11_handoff.json referencing all Step 10 outputs."""
+    """Create step11_handoff.json referencing all error-analysis outputs."""
     shared_dir = shared_analysis_dir()
 
     per_model_artifacts: dict[str, dict[str, str]] = {}
@@ -162,7 +162,7 @@ def generate_step11_handoff(
 
 
 def update_figure_manifest(figure_records: list[FigureRecord]) -> None:
-    """Append Step 10 figure records to the existing figure manifest."""
+    """Append error-analysis figure records to the existing figure manifest."""
     from src.constants import PROTOCOL_VERSION, SCHEMA_VERSION
 
     manifest_path = SHARED_DIR / "figure_manifest.json"
@@ -208,9 +208,9 @@ def validate_handoff_paths(handoff_path: Path) -> None:
 
     if missing:
         formatted = "\n  ".join(missing)
-        raise FileNotFoundError(f"Step 11 handoff validation failed — {len(missing)} path(s) missing:\n  {formatted}")
+        raise FileNotFoundError(f"Report handoff validation failed — {len(missing)} path(s) missing:\n  {formatted}")
 
-    logger.info("Step 11 handoff path validation passed.")
+    logger.info("Report handoff path validation passed.")
 
 
 def validate_manifest_paths(manifest_path: Path) -> None:

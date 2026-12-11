@@ -114,7 +114,7 @@ class PreprocessingResult:
 
 
 # ---------------------------------------------------------------------------
-# A. Text cleaning (spec section B)
+# Text cleaning
 # ---------------------------------------------------------------------------
 def clean_text(text: str, *, lowercase: bool = True) -> str:
     """Conservative text cleaning: strip, normalize whitespace, optional lowercase."""
@@ -126,7 +126,7 @@ def clean_text(text: str, *, lowercase: bool = True) -> str:
 
 
 # ---------------------------------------------------------------------------
-# C. Tokenization (spec section C)
+# Tokenization
 # ---------------------------------------------------------------------------
 def tokenize_text(text: str) -> list[str]:
     """Whitespace tokenization on already-cleaned text."""
@@ -134,7 +134,7 @@ def tokenize_text(text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# D. Vocabulary (spec section D)
+# Vocabulary
 # ---------------------------------------------------------------------------
 def build_vocab(tokenized_texts: list[list[str]], *, min_freq: int = 1) -> Vocabulary:
     """Build vocabulary from training tokens only.
@@ -163,7 +163,7 @@ def build_vocab(tokenized_texts: list[list[str]], *, min_freq: int = 1) -> Vocab
 
 
 # ---------------------------------------------------------------------------
-# E. Numericalization (spec section E)
+# Numericalization
 # ---------------------------------------------------------------------------
 def numericalize(tokens: list[str], vocab: Vocabulary) -> list[int]:
     """Map tokens to integer ids; unknown tokens become UNK."""
@@ -172,7 +172,7 @@ def numericalize(tokens: list[str], vocab: Vocabulary) -> list[int]:
 
 
 # ---------------------------------------------------------------------------
-# F–G. Sequence length stats, padding, truncation (spec sections F–G)
+# Sequence length stats, padding, and truncation
 # ---------------------------------------------------------------------------
 def compute_sequence_length_stats(lengths: list[int]) -> dict:
     """Compute summary statistics over token-sequence lengths."""
@@ -240,7 +240,7 @@ def compute_truncation_stats(lengths: list[int], max_len: int) -> dict[str, int 
 
 
 # ---------------------------------------------------------------------------
-# K. TF-IDF features (spec section K)
+# TF-IDF features
 # ---------------------------------------------------------------------------
 def build_tfidf_features(
     train_texts: list[str],
@@ -277,7 +277,7 @@ def build_tfidf_features(
 
 
 # ---------------------------------------------------------------------------
-# O. Artifact I/O (spec section O)
+# Artifact I/O
 # ---------------------------------------------------------------------------
 def export_preprocessing_artifacts(
     vocab: Vocabulary,
@@ -345,7 +345,7 @@ def load_preprocessing_artifacts(artifacts_dir: Path = ARTIFACTS_DIR) -> Preproc
 
 
 # ---------------------------------------------------------------------------
-# R. Console summary printing
+# Console summary printing
 # ---------------------------------------------------------------------------
 def _print_section(title: str) -> None:
     print(f"\n{'=' * 60}")
@@ -354,7 +354,7 @@ def _print_section(title: str) -> None:
 
 
 def print_preprocessing_summary(result: PreprocessingResult, artifact_paths: dict[str, Path]) -> None:
-    """Print the full console summary required by spec section R."""
+    """Print the full preprocessing console summary."""
     cfg = result.config
 
     _print_section("Text Cleaning Policy")
@@ -416,7 +416,7 @@ def _build_summary_markdown(summary: dict) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Sample example builder (spec section R — before/after examples)
+# Sample example builder (before/after examples)
 # ---------------------------------------------------------------------------
 def _build_sample_examples(
     raw_texts: dict[str, list[str]],
@@ -447,7 +447,7 @@ def _build_sample_examples(
 
 
 # ---------------------------------------------------------------------------
-# Main orchestrator (spec: run_preprocessing)
+# Main orchestrator
 # ---------------------------------------------------------------------------
 def run_preprocessing(
     texts_by_split: dict[str, list[str]],
@@ -471,22 +471,22 @@ def run_preprocessing(
             f"{len(texts_by_split[split])} texts vs {len(labels_by_split[split])} labels"
         )
 
-    # -- A. Clean -------------------------------------------------------
+    # -- Clean ----------------------------------------------------------
     cleaned: dict[str, list[str]] = {}
     for split in _SPLIT_NAMES:
         cleaned[split] = [clean_text(t, lowercase=config.lowercase) for t in texts_by_split[split]]
 
-    # -- C. Tokenize ----------------------------------------------------
+    # -- Tokenize -------------------------------------------------------
     tokenized: dict[str, list[list[str]]] = {}
     for split in _SPLIT_NAMES:
         tokenized[split] = [tokenize_text(t) for t in cleaned[split]]
 
-    # -- D. Build vocabulary (train only) --------------------------------
+    # -- Build vocabulary (train only) ----------------------------------
     vocab = build_vocab(tokenized["train"], min_freq=config.min_token_freq)
     assert PAD_TOKEN in vocab.token_to_id and vocab.token_to_id[PAD_TOKEN] == PAD_ID
     assert UNK_TOKEN in vocab.token_to_id and vocab.token_to_id[UNK_TOKEN] == UNK_ID
 
-    # -- E. Numericalize ------------------------------------------------
+    # -- Numericalize ---------------------------------------------------
     numericalized: dict[str, list[list[int]]] = {}
     for split in _SPLIT_NAMES:
         numericalized[split] = [numericalize(toks, vocab) for toks in tokenized[split]]
@@ -497,7 +497,7 @@ def run_preprocessing(
         for seq in numericalized[split]:
             assert all(0 <= tok_id <= max_id for tok_id in seq), f"Invalid token id in {split}"
 
-    # -- F. Sequence length stats (train only) --------------------------
+    # -- Sequence length stats (train only) -----------------------------
     train_lengths = [len(seq) for seq in numericalized["train"]]
     seq_length_stats = compute_sequence_length_stats(train_lengths)
 
@@ -506,7 +506,7 @@ def run_preprocessing(
     for split in _SPLIT_NAMES:
         oov_stats[split] = compute_oov_stats(tokenized[split], vocab)
 
-    # -- G. Pad / truncate ----------------------------------------------
+    # -- Pad / truncate -------------------------------------------------
     all_lengths: dict[str, list[int]] = {}
     for split in _SPLIT_NAMES:
         all_lengths[split] = [len(seq) for seq in numericalized[split]]
@@ -533,13 +533,13 @@ def run_preprocessing(
         assert not torch.isinf(t.float()).any()
         sequences[split] = t
 
-    # -- H. Labels (reuse Step 2 mapping) --------------------------------
+    # -- Labels (reuse dataset label mapping) ---------------------------
     labels: dict[str, torch.Tensor] = {}
     for split in _SPLIT_NAMES:
         labels[split] = torch.tensor(labels_by_split[split], dtype=torch.long)
         assert labels[split].shape[0] == sequences[split].shape[0], f"Label/sequence count mismatch in {split}"
 
-    # -- K. TF-IDF -------------------------------------------------------
+    # -- TF-IDF ---------------------------------------------------------
     tfidf = build_tfidf_features(cleaned["train"], cleaned["validation"], cleaned["test"], config)
     assert tfidf.train.shape[1] == tfidf.validation.shape[1] == tfidf.test.shape[1]
     for mat, split in zip([tfidf.train, tfidf.validation, tfidf.test], _SPLIT_NAMES, strict=True):
@@ -547,7 +547,7 @@ def run_preprocessing(
         assert not np.isnan(arr).any(), f"NaN in TF-IDF {split}"
         assert not np.isinf(arr).any(), f"Inf in TF-IDF {split}"
 
-    # -- Build summary dict (spec section O) ----------------------------
+    # -- Build summary dict ---------------------------------------------
     summary = _build_summary_dict(
         config=config,
         vocab=vocab,

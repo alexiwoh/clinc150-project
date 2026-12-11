@@ -1,4 +1,4 @@
-"""Section B: Extended classification metrics (micro/weighted F1, precision, recall)."""
+"""Extended classification metrics (micro/weighted F1, precision, recall)."""
 
 from __future__ import annotations
 

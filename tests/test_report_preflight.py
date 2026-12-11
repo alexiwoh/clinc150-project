@@ -25,18 +25,18 @@ def _write(path: Path, data: dict[str, Any]) -> None:
 
 def _build_preflight_tree(root: Path) -> None:
     """Build minimal artifact tree satisfying all preflight checks."""
-    # Steps 2-3
+    # Dataset & preprocessing
     _write(root / "data/artifacts/dataset_summary.json", {"ok": True})
     (root / "data/artifacts/dataset_summary.md").parent.mkdir(parents=True, exist_ok=True)
     (root / "data/artifacts/dataset_summary.md").write_text("# Dataset\n")
     _write(root / "data/artifacts/preprocessing_summary.json", {"ok": True})
 
-    # Steps 7-8 per-model
+    # Per-model evaluation
     for mid in ModelID:
         _write(root / f"outputs/{mid}/frozen_final_config.json", {"model_id": str(mid)})
         _write(root / f"outputs/{mid}/aggregate/aggregate_metrics.json", {"model_id": str(mid)})
 
-    # Step 8 shared
+    # Shared evaluation
     shared = root / "outputs/shared"
     for fname in (
         "evaluation_protocol.json",
@@ -48,10 +48,10 @@ def _build_preflight_tree(root: Path) -> None:
     ):
         _write(shared / fname, {"ok": True})
 
-    # Step 9
+    # Figure manifest
     _write(shared / "figure_manifest.json", {"figures": []})
 
-    # Step 10 handoff
+    # Error-analysis handoff
     analysis = shared / "analysis"
     _write(
         analysis / "step11_handoff.json",

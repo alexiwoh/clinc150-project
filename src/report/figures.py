@@ -1,4 +1,4 @@
-"""Figure catalogue generator (Spec Section I / I2).
+"""Figure catalogue generator.
 
 Reads ``figure_manifest.json`` and produces an organized catalogue with
 descriptive captions, report-section assignments, and scope tags for every
@@ -193,7 +193,7 @@ def _detail_sentence(figure_type: str, context: FigureCaptionContext) -> str | N
 
 
 def generate_figure_catalogue() -> SectionOutput:
-    """Spec section I / I2."""
+    """Generate the Figure Catalogue section and structured metadata."""
     figures = load_figure_manifest_entries()
 
     # Group by report section

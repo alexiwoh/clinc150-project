@@ -1,4 +1,4 @@
-"""CLI entry point for Step 10 error analysis.
+"""CLI entry point for error analysis.
 
 Usage::
 
@@ -17,7 +17,7 @@ from src.enums import ModelID
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Step 10 error analysis")
+    parser = argparse.ArgumentParser(description="Run error analysis")
     parser.add_argument(
         "--models",
         nargs="+",
@@ -34,14 +34,14 @@ def main() -> None:
     else:
         model_ids = [ModelID(m) for m in args.models]
 
-    print(f"Running Step 10 error analysis for: {[m.display_name for m in model_ids]}")
+    print(f"Running error analysis for: {[m.display_name for m in model_ids]}")
 
     success = run_error_analysis(model_ids)
     if not success:
-        print("Step 10 error analysis FAILED.", file=sys.stderr)
+        print("Error analysis FAILED.", file=sys.stderr)
         sys.exit(1)
 
-    print("Step 10 error analysis completed successfully.")
+    print("Error analysis completed successfully.")
 
 
 if __name__ == "__main__":

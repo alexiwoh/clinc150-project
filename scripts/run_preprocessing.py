@@ -1,4 +1,4 @@
-"""Step 3 entry point: run the full preprocessing pipeline, save artifacts, verify."""
+"""Entry point: run the full preprocessing pipeline, save artifacts, and verify."""
 
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ from src.preprocessing import (
 
 
 def _load_label_mappings() -> tuple[dict[str, int], dict[int, str]]:
-    """Load Step 2 label mappings from saved artifacts."""
+    """Load label mappings from saved dataset exploration artifacts."""
     label_to_id_path = ARTIFACTS_DIR / "label_to_id.json"
     id_to_label_path = ARTIFACTS_DIR / "id_to_label.json"
-    assert label_to_id_path.exists(), f"Missing Step 2 artifact: {label_to_id_path}"
-    assert id_to_label_path.exists(), f"Missing Step 2 artifact: {id_to_label_path}"
+    assert label_to_id_path.exists(), f"Missing label mapping artifact: {label_to_id_path}"
+    assert id_to_label_path.exists(), f"Missing label mapping artifact: {id_to_label_path}"
 
     label_to_id: dict[str, int] = json.loads(label_to_id_path.read_text())
     id_to_label: dict[int, str] = {int(k): v for k, v in json.loads(id_to_label_path.read_text()).items()}
@@ -105,7 +105,7 @@ def main() -> None:
     from src.dataset import CLINCDataset
 
     print("=" * 60)
-    print("  Step 3: Preprocessing Pipeline")
+    print("  Preprocessing Pipeline")
     print("=" * 60)
 
     # 1. Load dataset
@@ -113,11 +113,11 @@ def main() -> None:
     ds = CLINCDataset.load(DATASET_CONFIG)
     texts, labels = _extract_splits(ds)
 
-    # 2. Load Step 2 label mappings and verify consistency
+    # 2. Load label mappings and verify consistency
     label_to_id, id_to_label = _load_label_mappings()
-    assert ds.num_classes == len(label_to_id), "Label count mismatch with Step 2 artifacts"
+    assert ds.num_classes == len(label_to_id), "Label count mismatch with saved label mapping artifacts"
     for name in ds.label_names:
-        assert name in label_to_id, f"Label {name!r} missing from Step 2 label_to_id"
+        assert name in label_to_id, f"Label {name!r} missing from saved label_to_id"
         assert label_to_id[name] == ds.label_id(name), f"Label id mismatch for {name!r}"
 
     config = PREPROCESSING_CONFIG
@@ -198,7 +198,7 @@ def main() -> None:
     _run_determinism_check(texts, labels, config)
 
     print(f"\n{'=' * 60}")
-    print("  Step 3 COMPLETE")
+    print("  Preprocessing Pipeline COMPLETE")
     print("=" * 60)
 
 

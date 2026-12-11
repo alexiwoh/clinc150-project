@@ -1,15 +1,15 @@
-"""Tests for Step 8 experiment tracking (spec section K).
+"""Tests for experiment tracking and artifact validation.
 
 Covers:
 - Protocol-manifest schema validation (including ``final_model_rule`` presence)
-- Per-run artifact schema validation (all C2 minimum fields)
-- Aggregate artifact schema validation (including named summary groups from D2)
+- Per-run artifact schema validation (minimum required fields)
+- Aggregate artifact schema validation (including named summary groups)
 - ``run_ledger.json`` correctness (requested/completed/failed/skipped runs,
   seed lists, failure reasons, per-run metadata refs)
 - Representative-run metadata correctness (points to real completed run)
 - Cross-model comparison-table schema consistency (all 3 rows, canonical order,
-  all E2 required columns)
-- Parity across all 3 models (same file sets, same core fields across F parity items)
+  all required columns)
+- Parity across all 3 models (same file sets and core fields)
 - Provenance references resolving to real files
 - Cross-referencing assertions: frozen-config consistency, seed/artifact agreement,
   label-order match
@@ -836,7 +836,7 @@ class TestComparisonRowValidation:
         assert any("parameter_count should be scalar" in e for e in errors)
 
     def test_e2_required_columns_present(self, mock_outputs: Path) -> None:
-        """Verify every E2-required column is present in comparison rows."""
+        """Verify every required column is present in comparison rows."""
         row_path = mock_outputs / "outputs" / "mlp" / AGGREGATE_SUBDIR / "aggregate_comparison_row.json"
         data = _read_json(row_path)
 
@@ -881,7 +881,7 @@ class TestComparisonRowValidation:
             "frozen_config_ref",
         }
         missing = e2_required - set(data.keys())
-        assert missing == set(), f"Missing E2 columns: {missing}"
+        assert missing == set(), f"Missing required columns: {missing}"
 
 
 # ── Cross-model comparison-table consistency ─────────────────────────────
@@ -1155,7 +1155,7 @@ class TestMetricRangeValidation:
 
 class TestNoReconstructionRule:
     def test_missing_per_run_bundle_file_fails_validation(self, mock_outputs: Path) -> None:
-        """Missing artifact causes clear failure, not silent rebuild (spec G3)."""
+        """Missing artifact causes clear failure, not silent rebuild."""
         run_dir = mock_outputs / "outputs" / "mlp" / FINAL_RUNS_SUBDIR / "run_01_seed_42"
         (run_dir / "test_metrics.json").unlink()
         with patch("src.experiment_tracking.PROJECT_ROOT", mock_outputs):
@@ -1272,7 +1272,7 @@ class TestEnrichmentIdempotency:
 
 class TestLegacyIsolation:
     def test_canonical_resolution_independent_of_legacy(self) -> None:
-        """Canonical resolution does not depend on legacy filenames (spec A2)."""
+        """Canonical resolution does not depend on legacy filenames."""
         for mid in CANONICAL_MODEL_ORDER:
             model_dir = model_output_dir(mid)
             tuning_path = model_dir / TUNING_SUBDIR / "tuning_results.csv"
