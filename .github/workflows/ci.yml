@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - docs/portfolio-readiness
   pull_request:
 
 permissions:

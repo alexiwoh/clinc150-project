@@ -11,8 +11,6 @@ dependencies = [
   "numpy",
   "matplotlib",
   "tqdm",
-  "jupyter",
-  "ipykernel",
 ]
 
 [dependency-groups]
