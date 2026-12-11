@@ -1,4 +1,4 @@
-"""Generate Step 2 dataset visualizations for CLINC150.
+"""Generate dataset exploration visualizations for CLINC150.
 
 Run with:  uv run python scripts/visualize_dataset.py
 

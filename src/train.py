@@ -577,7 +577,7 @@ def _validate_preprocessing_manifest(
 def load_neural_data(
     config: TextCNNConfig | BiLSTMConfig,
 ) -> tuple[dict[str, DataLoader], NeuralMetadata]:
-    """Load neural data from frozen Step 3 artifacts — never rebuilds vocab or TF-IDF.
+    """Load neural data from frozen preprocessing artifacts — never rebuilds vocab or TF-IDF.
 
     Returns ``(loaders, metadata)`` where metadata contains artifact_refs,
     label_names, preprocessing policy, OOV/truncation stats, and manifest info.

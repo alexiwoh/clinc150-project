@@ -1,7 +1,7 @@
-"""Dedicated Step 7 entry point: repeated-run evaluation only (no tuning).
+"""Dedicated entry point for repeated-run evaluation only (no tuning).
 
-Assumes frozen configs already exist (produced by Phase 1 of the pipeline or
-a previous run). Runs the repeated-evaluation phase for selected models.
+Assumes frozen configs already exist (produced by config extraction in the
+model pipeline or a previous run). Runs repeated evaluation for selected models.
 
 Usage:
     python scripts/run_repeated_evaluation.py --model all --run-count 3
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Step 7: Run repeated evaluation using existing frozen configs.",
+        description="Run repeated-run evaluation using existing frozen configs.",
     )
     parser.add_argument(
         "--model",
@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> None:
     protocol = RepeatedRunProtocol(run_count=run_count)
 
     print("=" * 60)
-    print("  Step 7: Repeated-Run Evaluation (frozen configs only)")
+    print("  Repeated-Run Evaluation (frozen configs only)")
     print("=" * 60)
     print(f"  Models:    {[str(m) for m in models]}")
     print(f"  Run count: {run_count}")

@@ -1,4 +1,4 @@
-"""Section H: Slice-based analysis by utterance length and supervised class scope."""
+"""Slice-based analysis by utterance length and supervised class scope."""
 
 from __future__ import annotations
 

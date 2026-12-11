@@ -1,8 +1,9 @@
-"""Report generation package for Step 11 of the CLINC150 project.
+"""Report generation package for the CLINC150 project.
 
-Reads upstream artifacts from Steps 2-10 and produces structured markdown
-section drafts, JSON metadata, a figure catalogue, and one assembled report
-under ``outputs/shared/report/``.  No retraining, no new analysis.
+Reads upstream dataset, preprocessing, evaluation, figure, and error-analysis
+artifacts and produces structured markdown section drafts, JSON metadata,
+a figure catalogue, and one assembled report under ``outputs/shared/report/``.
+No retraining, no new analysis.
 """
 
 from src.report.artifact_loader import (

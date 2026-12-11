@@ -246,7 +246,7 @@ class TestTrainerIntegerInputs:
     """Trainer must handle integer-tensor inputs (e.g. token-id sequences for CNN/BiLSTM)."""
 
     def test_trains_with_int_inputs(self, tmp_path) -> None:
-        """Verify trainer works with nn.Embedding + integer inputs (spec U2)."""
+        """Verify trainer works with nn.Embedding + integer inputs."""
         n = 64
         seq_len = 10
         vocab_size = 50
@@ -288,7 +288,7 @@ class TestTrainerIntegerInputs:
         assert len(result["epoch_history"]) == 3
 
     def test_int_inputs_skip_finite_check(self) -> None:
-        """Verify integer inputs don't trigger the isfinite assertion (spec U2)."""
+        """Verify integer inputs don't trigger the isfinite assertion."""
         x = torch.randint(0, 50, (4, 10))
         y = torch.zeros(4, dtype=torch.long)
         loader = DataLoader(TensorDataset(x, y), batch_size=4)

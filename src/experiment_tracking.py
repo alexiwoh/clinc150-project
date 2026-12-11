@@ -1281,10 +1281,10 @@ def run_experiment_tracking(
 
     # --- Summary ---
     if all_errors:
-        print(f"\nStep 8 completed with {len(all_errors)} error(s).")
+        print(f"\nExperiment tracking completed with {len(all_errors)} error(s).")
         for e in all_errors:
             print(f"  ERROR: {e}")
         return False
 
-    print("\nStep 8 completed successfully. All validations passed.")
+    print("\nExperiment tracking completed successfully. All validations passed.")
     return True

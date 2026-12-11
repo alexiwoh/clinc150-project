@@ -1,7 +1,7 @@
 """Preflight validation: confirm all upstream artifacts exist before report generation.
 
-Checks Step 10 handoff paths, Step 2-3 preprocessing artifacts,
-Step 7-8 per-model and shared evaluation artifacts, and Step 9 figure manifest.
+Checks error-analysis handoff paths, dataset and preprocessing artifacts,
+per-model and shared evaluation artifacts, and the figure manifest.
 Raises a single ``FileNotFoundError`` listing every missing file.
 """
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Well-known artifact paths (Steps 2-3, 7-9)
+# Well-known upstream artifact paths
 # ---------------------------------------------------------------------------
 
 _STEP_2_3_ARTIFACTS: tuple[str, ...] = (
@@ -52,8 +52,8 @@ def validate_artifacts() -> dict[str, object]:
     """Validate that all upstream artifacts required for report generation exist.
 
     Loads ``step11_handoff.json`` and checks every referenced path, then
-    checks well-known paths for Steps 2-3, 7-8 (per-model and shared), and
-    Step 9.
+    checks well-known paths for dataset/preprocessing, per-model and shared
+    evaluation artifacts, and the figure manifest.
 
     Returns the parsed handoff dict on success.
 
@@ -64,7 +64,7 @@ def validate_artifacts() -> dict[str, object]:
     missing: list[str] = []
 
     # ------------------------------------------------------------------
-    # Step 10: handoff paths
+    # Error-analysis handoff paths
     # ------------------------------------------------------------------
     handoff = load_handoff()
 
@@ -82,14 +82,14 @@ def validate_artifacts() -> dict[str, object]:
             missing.append(rel_path)
 
     # ------------------------------------------------------------------
-    # Steps 2-3: dataset & preprocessing
+    # Dataset & preprocessing artifacts
     # ------------------------------------------------------------------
     for rel in _STEP_2_3_ARTIFACTS:
         if not resolve_repo_path(rel).exists():
             missing.append(rel)
 
     # ------------------------------------------------------------------
-    # Steps 7-8: per-model artifacts
+    # Per-model evaluation artifacts
     # ------------------------------------------------------------------
     for model_id in ModelID:
         model_dir = OUTPUTS_DIR / str(model_id)
@@ -100,14 +100,14 @@ def validate_artifacts() -> dict[str, object]:
                 missing.append(rel)
 
     # ------------------------------------------------------------------
-    # Step 8: shared evaluation artifacts
+    # Shared evaluation artifacts
     # ------------------------------------------------------------------
     for rel in _STEP_8_SHARED_ARTIFACTS:
         if not resolve_repo_path(rel).exists():
             missing.append(rel)
 
     # ------------------------------------------------------------------
-    # Step 9: figure manifest
+    # Figure manifest
     # ------------------------------------------------------------------
     for rel in _STEP_9_ARTIFACTS:
         if not resolve_repo_path(rel).exists():

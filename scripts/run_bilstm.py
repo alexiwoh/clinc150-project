@@ -1,4 +1,4 @@
-"""Step 6 entry point: full BiLSTM experiment pipeline.
+"""Entry point for the full BiLSTM experiment pipeline.
 
 Runs default training, staged hyperparameter tuning, selects the best model,
 performs final test evaluation, and saves all artifacts. Includes a fresh-process
@@ -17,7 +17,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s", str
 
 def main() -> None:
     print("=" * 60)
-    print("  Step 6: BiLSTM — Full Experiment Pipeline")
+    print("  BiLSTM — Full Experiment Pipeline")
     print("=" * 60)
 
     experiment = run_bilstm_experiment()
@@ -25,7 +25,7 @@ def main() -> None:
     test = experiment["test_results"]
 
     print(f"\n{'=' * 60}")
-    print("  Step 6 COMPLETE — Final Summary")
+    print("  BiLSTM Experiment COMPLETE — Final Summary")
     print("=" * 60)
     print(f"  Best run:            {experiment['best_run_name']}")
     print(f"  Test accuracy:       {test['test_accuracy']:.4f}")

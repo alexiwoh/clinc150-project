@@ -1,4 +1,4 @@
-"""Shared figure metadata and structured-claim helpers for Step 11."""
+"""Shared figure metadata and structured-claim helpers for report generation."""
 
 from __future__ import annotations
 

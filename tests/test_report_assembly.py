@@ -266,7 +266,7 @@ class TestAssembledReport:
             pos = text.find(f"## {sc.title}")
             assert pos >= 0, f"Section '{sc.title}' not found"
             positions.append(pos)
-        assert positions == sorted(positions), "Sections are not in spec Q order"
+        assert positions == sorted(positions), "Sections are not in canonical SECTION_ORDER"
 
 
 # ---------------------------------------------------------------------------

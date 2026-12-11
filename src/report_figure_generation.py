@@ -748,12 +748,12 @@ def generate_figure_manifest(figure_records: list[FigureRecord]) -> Path:
 
 
 # ---------------------------------------------------------------------------
-# Step 10 handoff (per model)
+# Error-analysis handoff (per model)
 # ---------------------------------------------------------------------------
 
 
 def generate_step10_handoff(model_id: ModelID) -> Path:
-    """Write the Step 10 handoff bundle for one model."""
+    """Write the per-model error-analysis handoff bundle."""
     model_dir = model_output_dir(model_id)
     agg_dir = model_dir / AGGREGATE_SUBDIR
     fig_dir = model_dir / MODEL_FIGURES_SUBDIR
@@ -822,7 +822,7 @@ def _validate_manifest_paths(manifest_path: Path) -> None:
 
 
 def _validate_handoff_paths(handoff_path: Path) -> None:
-    """Assert every path recorded in a Step 10 handoff exists on disk."""
+    """Assert every path recorded in an error-analysis handoff exists on disk."""
     handoff = _read_json(handoff_path)
     missing: list[str] = []
     for section_key in ("artifacts", "figures"):
@@ -832,7 +832,7 @@ def _validate_handoff_paths(handoff_path: Path) -> None:
                 missing.append(rel_path)
     if missing:
         formatted = "\n  ".join(missing)
-        raise FileNotFoundError(f"Step 10 handoff references {len(missing)} missing file(s):\n  {formatted}")
+        raise FileNotFoundError(f"Error-analysis handoff references {len(missing)} missing file(s):\n  {formatted}")
 
 
 # ---------------------------------------------------------------------------
@@ -863,7 +863,7 @@ def run_report_figure_generation(model_ids: list[ModelID]) -> bool:
         # Shared metadata tables
         generate_most_confused_pairs_table(model_ids)
 
-        # Step 10 handoff per model
+        # Error-analysis handoff per model
         for mid in model_ids:
             generate_step10_handoff(mid)
 

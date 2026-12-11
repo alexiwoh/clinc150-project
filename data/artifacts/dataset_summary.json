@@ -177,7 +177,7 @@
   "train_class_count_min": 100,
   "train_class_count_max": 100,
   "train_class_count_mean": 100.0,
-  "oos_evaluation_strategy": "Multiclass classification with an explicit OOS class (label 42). All models classify into 151 classes; OOS precision/recall/F1 computed directly from class-42 predictions. Threshold-based OOS detection is deferred to stretch goals (Step 12).",
+  "oos_evaluation_strategy": "Multiclass classification with an explicit OOS class (label 42). All models classify into 151 classes; OOS precision/recall/F1 computed directly from class-42 predictions. Threshold-based OOS diagnostics are evaluated separately via post-hoc ROC/PR analysis.",
   "quirks_or_caveats": [
     "Test split has ~18.2% OOS examples vs ~1.6% in train, creating a substantial distribution shift.",
     "In-scope classes are perfectly balanced in the 'plus' subset (100 training examples per class).",

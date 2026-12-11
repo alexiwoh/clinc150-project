@@ -1,4 +1,4 @@
-"""Report structure manifest (Spec Section P) and assembled report (Spec Section Q/Q2).
+"""Report structure manifest and assembled report generation.
 
 Reads individual section drafts from ``outputs/shared/report/``, builds a
 master manifest mapping sections to source artifacts and associated figures,
@@ -77,7 +77,7 @@ def _collect_sources(data: dict[str, Any]) -> list[str]:
 
 
 def generate_report_manifest(report_dir: Path | None = None) -> dict[str, Any]:
-    """Build ``report_structure.json`` (Spec Section P).
+    """Build ``report_structure.json``.
 
     Reads each section's JSON to collect source_artifacts, maps figures
     from the figure catalogue, and maps tables from main_results.
@@ -186,7 +186,7 @@ def compose_full_report(report_dir: Path | None = None) -> str:
 
 
 def assemble_full_report(report_dir: Path | None = None) -> str:
-    """Build ``report.md`` (Spec Sections Q / Q2).
+    """Build ``report.md``.
 
     Assembles all section markdown files into one document with a table
     of contents, consistent heading hierarchy, and a Data Sources note.

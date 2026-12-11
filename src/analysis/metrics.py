@@ -16,7 +16,7 @@ from src.analysis.constants import ECE_DEFAULT_BINS
 
 
 # ---------------------------------------------------------------------------
-# Extended classification metrics (Section B)
+# Extended classification metrics
 # ---------------------------------------------------------------------------
 
 
@@ -39,7 +39,7 @@ def compute_extended_classification_metrics(
 
 
 # ---------------------------------------------------------------------------
-# Calibration metrics (Section C)
+# Calibration metrics
 # ---------------------------------------------------------------------------
 
 
@@ -126,7 +126,7 @@ def compute_nll(
 
 
 # ---------------------------------------------------------------------------
-# Confidence distribution statistics (Section C3)
+# Confidence distribution statistics
 # ---------------------------------------------------------------------------
 
 
@@ -176,7 +176,7 @@ def compute_confidence_statistics(
 
 
 # ---------------------------------------------------------------------------
-# OOS threshold metrics (Section D)
+# OOS threshold metrics
 # ---------------------------------------------------------------------------
 
 
@@ -250,7 +250,7 @@ def _fpr_at_tpr(
 
 
 # ---------------------------------------------------------------------------
-# Confidence stratification (Section G)
+# Confidence stratification
 # ---------------------------------------------------------------------------
 
 

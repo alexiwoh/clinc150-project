@@ -1,4 +1,4 @@
-"""Section E: Structured error taxonomy classification and domain mapping."""
+"""Structured error taxonomy classification and domain mapping."""
 
 from __future__ import annotations
 

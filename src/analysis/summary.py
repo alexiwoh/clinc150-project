@@ -1,4 +1,4 @@
-"""Section M: Error analysis summary and report discussion notes."""
+"""Error analysis summary and report discussion notes."""
 
 from __future__ import annotations
 

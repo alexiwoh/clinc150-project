@@ -1,4 +1,4 @@
-"""Section L: Curate representative misclassification examples for the report."""
+"""Curate representative misclassification examples for the report."""
 
 from __future__ import annotations
 
