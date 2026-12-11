@@ -202,26 +202,20 @@ data/raw/clinc___clinc_oos/
 outputs/checkpoints/*.pt
 outputs/reports/*.npz
 
-# Step 7+ per-run checkpoints; probability arrays remain committed for auditing.
+# Per-run checkpoints; probability arrays remain committed for auditing.
 **/checkpoint/*.pt
 
-# Local agent workspace checkouts are not repository artifacts.
-.claude/worktrees/
+# Local AI editor / agent configuration and worktrees.
+.claude/
+.cursor/
+.cursorignore
+.cursorindexingignore
 
 # PyPI configuration file
 .pypirc
 
 # VS Code
 #.vscode/
-
-# Cursor
-#  Cursor is an AI-powered code editor. `.cursorignore` specifies files/directories to
-#  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
-#  refer to https://docs.cursor.com/context/ignore-files
-.cursorignore
-.cursorindexingignore
-
-.cursor/plans/*
 
 # Marimo
 marimo/_static/

@@ -2,7 +2,7 @@
 
 Current final results use `mlp/`, `text_cnn/`, and `bilstm/`: each model has frozen settings, current run ledgers, per-run predictions, aggregate metrics, and representative diagnostics. `shared/` contains the cross-model summaries, figure manifest, analysis, and [full report](shared/report/report.md).
 
-Per-run metadata identifies the current training log and checkpoint. Older unreferenced logs may remain in those run directories as preserved historical evidence.
+Per-run metadata (`run_metadata.json`) identifies the training log and checkpoint path for each run.
 
 `reports/` retains the original single-run hyperparameter tuning CSVs (`*_tuning_results.csv`) so explicit `--tuning-source legacy` frozen-config extraction remains reproducible without cluttering the repository with superseded single-run probability arrays, logs, and figures.
 
